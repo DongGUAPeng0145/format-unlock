@@ -94,7 +94,7 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
     // 页面切换容器
     implementation("androidx.viewpager2:viewpager2:1.0.0")
-    implementation("androidx.recyclerview:recyclerview:1.1.0")
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
     implementation("androidx.core:core-ktx:1.13.0")
 
     // ffmpeg-kit 社区延续版（原 com.arthenica 已下架），FFmpeg 9.1 全量 GPL 构建。
