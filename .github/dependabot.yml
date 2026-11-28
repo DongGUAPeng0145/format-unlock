@@ -1,0 +1,26 @@
+# 依赖与第三方库的更新由维护者手动确认后合入。
+# 这里只做「存在性」检查，避免 PR 引入未声明许可的库。
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "build"
+    # ffmpeg-kit 升级会同时改变 GPL 组件集合，必须人工核对
+    # LICENSES/THIRD-PARTY.md 与 NOTICE，所以不自动提 PR。
+    ignore:
+      - dependency-name: "com.antonkarpenko:ffmpeg-kit-full-gpl"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+      - "ci"

@@ -1,0 +1,98 @@
+name: Bug report
+description: 报告一个可复现的问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。提交前请先确认：
+        - 已用最新 release 版本复现
+        - 已在 [Issues](https://github.com/) 里搜索过同类问题
+        - **不要上传受版权保护的音频/视频文件**，也不要上传未解锁的加密音乐样本
+
+  - type: input
+    id: version
+    attributes:
+      label: APP 版本
+      description: 设置页/关于里能看到，或看 APK 文件名
+      placeholder: "5.2.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: abi
+    attributes:
+      label: 架构
+      options:
+        - arm64-v8a
+        - armeabi-v7a
+        - 不确定
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: 设备与系统
+      placeholder: "Pixel 7 / Android 14"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 问题出现在哪
+      options:
+        - 音乐解锁
+        - 图片转换
+        - 音频转换
+        - 视频转换
+        - 任务队列 / 并发
+        - 输出目录
+        - 界面 / 交互
+        - 崩溃闪退
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开「视频转换」页
+        2. 选择 MKV 文件
+        3. 目标格式选 WEBM
+        4. 点击开始
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: crash
+    attributes:
+      label: 崩溃日志（可选）
+      description: |
+        如果 APP 崩溃，日志写在 `Android/data/com.formatunlock.app/files/log/crash-last.txt`，
+        把内容粘贴到这里。也可以附 `adb logcat` 片段。
+      render: text
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息（可选）
+      description: 截图、日志、文件大小/格式等信息

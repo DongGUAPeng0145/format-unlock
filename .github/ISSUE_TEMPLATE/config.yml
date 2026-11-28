@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 讨论 / 提问
+    url: https://github.com/
+    about: 使用问题、想法交流请走 Discussions，不要开 Issue
+  - name: 安全问题
+    url: https://github.com/
+    about: 发现安全漏洞请私下联系维护者，不要公开提交

@@ -1,0 +1,28 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+
+[*.{kt,kts,java}]
+indent_size = 4
+max_line_length = 120
+
+[*.{xml,yml,yaml,json}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+# 许可原文与第三方文件：保持上游字节，不做任何规范化
+[LICENSES/**]
+insert_final_newline = false
+trim_trailing_whitespace = false
+charset = unset
+end_of_line = unset

@@ -1,0 +1,138 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;36.0.0" > /dev/null
+
+      - name: Write local.properties
+        run: echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+
+      - name: Run unit tests
+        run: ./gradlew :app:testArm64DebugUnitTest --no-daemon --stacktrace
+
+      - name: Publish test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests/testArm64DebugUnitTest
+          if-no-files-found: warn
+          retention-days: 15
+
+  build:
+    name: Build ${{ matrix.artifact }}
+    runs-on: ubuntu-latest
+    needs: test
+    timeout-minutes: 60
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - abi: arm64
+            task: assembleArm64Release
+            artifact: formatunlock-arm64-v8a
+          - abi: arm32
+            task: assembleArm32Release
+            artifact: formatunlock-armeabi-v7a
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;36.0.0" > /dev/null
+
+      - name: Write local.properties
+        run: echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+
+      - name: Assemble release APK
+        run: ./gradlew :app:${{ matrix.task }} --no-daemon --stacktrace
+
+      - name: Collect APK
+        id: collect
+        run: |
+          set -euo pipefail
+          SRC="app/build/outputs/apk/${{ matrix.abi }}/release/app-${{ matrix.abi }}-release.apk"
+          test -f "$SRC"
+          mkdir -p out
+          DEST="out/${{ matrix.artifact }}.apk"
+          cp "$SRC" "$DEST"
+          echo "size=$(stat -c%s "$DEST")" >> "$GITHUB_OUTPUT"
+          echo "md5=$(md5sum "$DEST" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: out/${{ matrix.artifact }}.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/${{ matrix.artifact }}.apk
+          generate_release_notes: true
+          draft: false
+
+      - name: Job summary
+        run: |
+          {
+            echo "### ${{ matrix.artifact }}"
+            echo ""
+            echo "| 项 | 值 |"
+            echo "|---|---|"
+            echo "| 大小 | ${{ steps.collect.outputs.size }} B |"
+            echo "| MD5 | \`${{ steps.collect.outputs.md5 }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"

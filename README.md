@@ -1,5 +1,10 @@
 # 格式转换及音乐解锁 · Format Unlock
 
+[![Build APK](https://github.com/OWNER/format-unlock/actions/workflows/build.yml/badge.svg)](https://github.com/OWNER/format-unlock/actions/workflows/build.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![minSdk](https://img.shields.io/badge/minSdk-26-brightgreen.svg)](app/build.gradle.kts)
+[![Platform](https://img.shields.io/badge/platform-arm64--v8a%20%7C%20armeabi--v7a-lightgrey.svg)](#下载)
+
 一款**完全离线**的 Android 工具：把加密音乐文件还原成普通音频，并在图片 / 音频 / 视频之间互转格式。
 
 界面是「明日方舟 / 终末地」式的暗色工业 HUD 风——琥珀色强调、切角面板、等宽数字、等宽小标签；四个功能页通过左右滑动切换，所有操作项（输出格式、参数、输出目录、并发线程数）都直接摆在首页，没有二级页面。
@@ -39,6 +44,18 @@
 - **明确提示**：每个任务卡片有状态点、状态文案、百分比与进度条；成功显示保存位置，失败显示原因（长按 / 点按状态文字看详情）。
 
 ---
+
+## 下载
+
+从 [Releases](https://github.com/OWNER/format-unlock/releases) 下载最新 APK，或在每次 push 后从
+[Actions 构建产物](https://github.com/OWNER/format-unlock/actions/workflows/build.yml) 取最近一次的 artifact。
+
+| 架构 | 适用设备 |
+|---|---|
+| `arm64-v8a` | 绝大多数 2018 年后的手机 |
+| `armeabi-v7a` | 老设备 / 32 位系统 |
+
+不确定选哪个就先试 `arm64-v8a`，装不上再换 `armeabi-v7a`。两个包签名相同，可互相覆盖安装。
 
 ## 构建
 

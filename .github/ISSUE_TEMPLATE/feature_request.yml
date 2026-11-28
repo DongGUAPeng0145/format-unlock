@@ -1,0 +1,56 @@
+name: Feature request
+description: 提出一个新功能或改进建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提需求前请先确认 [Issues](https://github.com/) 里没有同类请求。
+
+        **与本项目定位不符的请求通常会被关闭**，例如：
+        - 任何需要联网、上传文件、登录账号的功能
+        - 绕过付费/版权保护的功能
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及模块
+      options:
+        - 音乐解锁
+        - 图片转换
+        - 音频转换
+        - 视频转换
+        - 任务队列 / 并发
+        - 输出目录
+        - 界面 / 交互
+        - 构建 / 工程
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想解决什么问题
+      description: 描述当前的痛点，而不是直接给方案
+      placeholder: "批量转换 50 个视频时，想按文件大小排序，先处理小的"
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 你期望的方案
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案（可选）
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息（可选）
