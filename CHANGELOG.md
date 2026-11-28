@@ -96,11 +96,11 @@
 - 首个版本：音乐解锁（NCM / QMC / KGM / VPR）+ 图片 / 音频 / 视频格式互转。
 - 纯 Kotlin 解密核心，8 个单测对照 unlock-music 官方夹具。
 
-[5.2.0]: https://github.com/OWNER/format-unlock/releases/tag/v5.2.0
-[5.1.0]: https://github.com/OWNER/format-unlock/releases/tag/v5.1.0
-[5.0.0]: https://github.com/OWNER/format-unlock/releases/tag/v5.0.0
-[4.0.0]: https://github.com/OWNER/format-unlock/releases/tag/v4.0.0
-[3.0.0]: https://github.com/OWNER/format-unlock/releases/tag/v3.0.0
-[2.1.0]: https://github.com/OWNER/format-unlock/releases/tag/v2.1.0
-[2.0.0]: https://github.com/OWNER/format-unlock/releases/tag/v2.0.0
-[1.0.0]: https://github.com/OWNER/format-unlock/releases/tag/v1.0.0
+[5.2.0]: https://github.com/DongGUAPeng0145/format-unlock/releases/tag/v5.2.0
+[5.1.0]: https://github.com/DongGUAPeng0145/format-unlock/releases/tag/v5.1.0
+[5.0.0]: https://github.com/DongGUAPeng0145/format-unlock/releases/tag/v5.0.0
+[4.0.0]: https://github.com/DongGUAPeng0145/format-unlock/releases/tag/v4.0.0
+[3.0.0]: https://github.com/DongGUAPeng0145/format-unlock/releases/tag/v3.0.0
+[2.1.0]: https://github.com/DongGUAPeng0145/format-unlock/releases/tag/v2.1.0
+[2.0.0]: https://github.com/DongGUAPeng0145/format-unlock/releases/tag/v2.0.0
+[1.0.0]: https://github.com/DongGUAPeng0145/format-unlock/releases/tag/v1.0.0

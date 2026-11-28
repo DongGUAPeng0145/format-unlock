@@ -1,6 +1,6 @@
 # 格式转换及音乐解锁 · Format Unlock
 
-[![Build APK](https://github.com/OWNER/format-unlock/actions/workflows/build.yml/badge.svg)](https://github.com/OWNER/format-unlock/actions/workflows/build.yml)
+[![Build APK](https://github.com/DongGUAPeng0145/format-unlock/actions/workflows/build.yml/badge.svg)](https://github.com/DongGUAPeng0145/format-unlock/actions/workflows/build.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 [![minSdk](https://img.shields.io/badge/minSdk-26-brightgreen.svg)](app/build.gradle.kts)
 [![Platform](https://img.shields.io/badge/platform-arm64--v8a%20%7C%20armeabi--v7a-lightgrey.svg)](#下载)
@@ -47,8 +47,8 @@
 
 ## 下载
 
-从 [Releases](https://github.com/OWNER/format-unlock/releases) 下载最新 APK，或在每次 push 后从
-[Actions 构建产物](https://github.com/OWNER/format-unlock/actions/workflows/build.yml) 取最近一次的 artifact。
+从 [Releases](https://github.com/DongGUAPeng0145/format-unlock/releases) 下载最新 APK，或在每次 push 后从
+[Actions 构建产物](https://github.com/DongGUAPeng0145/format-unlock/actions/workflows/build.yml) 取最近一次的 artifact。
 
 | 架构 | 适用设备 |
 |---|---|
