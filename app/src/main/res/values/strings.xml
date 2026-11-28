@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">格式转换及音乐解锁</string>
+
+    <!-- 底部导航 -->
+    <string name="tab_unlock">音乐解锁</string>
+    <string name="tab_image">图片转换</string>
+    <string name="tab_audio">音频转换</string>
+    <string name="tab_video">视频转换</string>
+
+    <!-- 通用 -->
+    <string name="pick_files">选择文件</string>
+    <string name="start">开始</string>
+    <string name="cancel">取消</string>
+    <string name="cancel_all">全部取消</string>
+    <string name="retry">重试</string>
+    <string name="clear">清空列表</string>
+    <string name="output_format">输出格式</string>
+    <string name="quality">质量</string>
+    <string name="bitrate">比特率</string>
+    <string name="resolution">分辨率</string>
+    <string name="keep_original">保持原始</string>
+    <string name="converting">处理中…</string>
+    <string name="done">完成</string>
+    <string name="failed">失败</string>
+    <string name="success">成功</string>
+    <string name="saved_to">已保存到 %1$s</string>
+    <string name="no_files">还没有选择文件</string>
+    <string name="select_at_least_one">请先选择文件</string>
+
+    <!-- 顶部标题区 -->
+    <string name="hero_unlock_title">音乐解锁</string>
+    <string name="hero_unlock_sub">解锁网易云 / QQ音乐 / 酷狗等加密音频，还原为可播放的 mp3、flac</string>
+    <string name="hero_image_title">图片转换</string>
+    <string name="hero_image_sub">批量转换 PNG / JPG / WebP / BMP / ICO，图片永远不上传，全部本地处理</string>
+    <string name="hero_audio_title">音频转换</string>
+    <string name="hero_audio_sub">MP3 / FLAC / WAV / M4A / OGG / OPUS 互转，可自定义码率与质量</string>
+    <string name="hero_video_title">视频转换</string>
+    <string name="hero_video_sub">MP4 / WebM / MKV / MOV / AVI / GIF 互转，支持分辨率与压缩强度调整</string>
+
+    <!-- 音乐解锁 -->
+    <string name="unlock_action">开始解锁</string>
+    <string name="unlock_desc">支持网易云 .ncm、QQ音乐 .qmc/.mflac/.mgg、酷狗 .kgm/.vpr 等加密音乐文件，解锁后保存为标准 mp3/flac 等格式</string>
+    <string name="unlock_format_hint">支持格式：ncm / qmc0 / qmc2 / qmc3 / qmcflac / qmcogg / mflac / mflac0 / mgg / mgg0 / mgg1 / mggl / kgm / kgma / vpr / tkm / bkcmp3 等</string>
+    <string name="unlocked">已解锁</string>
+    <string name="unlocking">解锁中…</string>
+
+    <!-- 图片转换 -->
+    <string name="image_desc">选择图片，转换为 PNG / JPG / WebP / BMP / ICO，支持批量处理</string>
+    <string name="image_action">开始转换</string>
+
+    <!-- 音频转换 -->
+    <string name="audio_desc">音频格式互转：MP3 / FLAC / WAV / M4A / AAC / OGG / OPUS，可设置比特率</string>
+    <string name="audio_action">开始转换</string>
+
+    <!-- 视频转换 -->
+    <string name="video_desc">视频格式互转：MP4 / WebM / MKV / MOV / AVI / GIF，可设置分辨率与比特率</string>
+    <string name="video_action">开始转换</string>
+
+    <!-- 转换选项 -->
+    <string name="opt_quality_high">高质量 95%</string>
+    <string name="opt_quality_std">标准 85%</string>
+    <string name="opt_quality_mid">中等 70%</string>
+    <string name="opt_quality_low">压缩 50%</string>
+
+    <!-- 任务卡片 -->
+    <string name="waiting">排队中</string>
+    <string name="status_running">处理中</string>
+    <string name="status_ok">已完成</string>
+    <string name="status_error">失败</string>
+    <string name="status_canceled">已取消</string>
+    <string name="task_count">%1$d 个文件</string>
+    <string name="task_done_count">%1$d / %2$d 已完成</string>
+    <string name="task_fail_count">%1$d 个失败</string>
+    <string name="remove_task">移除</string>
+
+    <!-- 首页概览 -->
+    <string name="overview_title">处理队列</string>
+    <string name="overview_empty">队列是空的，先添加一些文件吧</string>
+    <string name="overview_running">进行中 %1$d</string>
+    <string name="overview_waiting">等待 %1$d</string>
+    <string name="overview_done">完成 %1$d</string>
+    <string name="overview_failed">失败 %1$d</string>
+    <string name="stat_total">总任务</string>
+    <string name="stat_ok">成功</string>
+    <string name="stat_fail">失败</string>
+    <string name="stat_running">进行中</string>
+
+    <!-- 输出目录 -->
+    <string name="output_dir">输出目录</string>
+    <string name="output_dir_default">下载 / Download（默认）</string>
+    <string name="output_dir_custom">%1$s</string>
+    <string name="choose_dir">选择目录</string>
+    <string name="reset_dir">恢复默认</string>
+    <string name="dir_permission_lost">目录授权已失效，请重新选择</string>
+    <string name="dir_set_ok">输出目录已设为 %1$s</string>
+    <string name="dir_reset_ok">已恢复为默认的下载目录</string>
+
+    <!-- 并发 -->
+    <string name="concurrency">并发任务数</string>
+    <string name="concurrency_summary">同时进行 %1$d 个任务</string>
+    <string name="concurrency_note">机器核心数为 %1$d，并发越高占用越高</string>
+
+    <!-- 提示 -->
+    <string name="toast_picked">已添加 %1$d 个文件</string>
+    <string name="toast_started">已加入队列：%1$d 个任务</string>
+    <string name="toast_no_pick_first">请先选择要处理的文件</string>
+    <string name="toast_all_done">全部任务已完成</string>
+    <string name="toast_canceled">已取消剩余任务</string>
+    <string name="toast_cleared">列表已清空</string>
+    <string name="toast_unlock_unsupported">无法识别的加密格式：%1$s</string>
+    <string name="toast_ffmpeg_missing">FFmpeg 初始化失败，无法转换音视频</string>
+    <string name="dialog_cancel_title">取消全部任务？</string>
+    <string name="dialog_cancel_msg">正在处理的任务会立即中断，已完成的文件会保留。</string>
+    <string name="dialog_clear_title">清空列表？</string>
+    <string name="dialog_clear_msg">这只会从列表中移除记录，不会删除已经生成的文件。</string>
+    <string name="dialog_confirm">确定</string>
+
+    <!-- 结果面板 -->
+    <string name="result_title">处理结果</string>
+    <string name="result_none">暂无结果</string>
+    <string name="result_summary">成功 %1$d 个，失败 %2$d 个</string>
+    <string name="open_output_dir">打开输出目录</string>
+    <string name="open_dir_failed">没有找到可用的文件管理器</string>
+
+    <!-- 无障碍 -->
+    <string name="cd_add_files">添加文件</string>
+    <string name="cd_remove">移除该任务</string>
+    <string name="cd_settings">设置</string>
+
+    <!-- 设置面板 -->
+    <string name="settings_title">设置</string>
+    <string name="dir_note">转换结果会直接写入这个目录；不选则保存到系统的「下载」目录。</string>
+    <string name="settings_about">所有解密与转换都在本机完成，不会上传任何文件。支持的加密格式：NCM / QMCv1·v2 / MFLAC / MGG / KGM / VPR。支持的转换：图片 PNG·JPG·WebP·BMP·ICO，音频 MP3·FLAC·WAV·M4A·OGG·OPUS，视频 MP4·WebM·MKV·MOV·AVI·GIF。</string>
+    <string name="version_line">版本 %1$s</string>
+
+    <!-- HUD 界面文案 -->
+    <string name="hud_brand">FORMAT · UNLOCK</string>
+    <string name="hud_standby">STANDBY</string>
+    <string name="hud_active">PROCESSING</string>
+    <string name="hud_section_action">操作台 / ACTION</string>
+    <string name="hud_section_output">输出格式 / OUTPUT</string>
+    <string name="hud_section_option">参数 / PARAMETER</string>
+    <string name="hud_section_queue">任务队列 / QUEUE</string>
+    <string name="hud_section_dir">输出目录 / TARGET</string>
+    <string name="hud_section_concurrency">并发 / THREADS</string>
+    <string name="hud_empty_title">队列为空</string>
+    <string name="hud_empty_hint">点击上方按钮选择文件，可一次选多个</string>
+    <string name="hud_queue_count">%1$d 项待处理</string>
+    <string name="hud_system">SYSTEM</string>
+    <string name="hud_online">在线 · 本地处理</string>
+    <string name="unlock_short_desc">自动识别加密头，无需手动选算法</string>
+    <string name="hud_threads">线程</string>
+    <string name="hud_swipe_hint">左右滑动切换功能页</string>
+    <string name="licenses_entry">许可</string>
+    <string name="licenses_title">开源许可</string>
+    <string name="licenses_intro">本项目以 GNU GPL v3.0 或更高版本发布。以下为随包分发的第三方组件许可声明，完整清单见 LICENSES/THIRD-PARTY.md。</string>
+    <string name="licenses_close">关闭</string>
+    <string name="cd_pick_dir">选择输出目录</string>
+    <string name="cd_open_dir">打开输出目录</string>
+    <string name="cd_reset_dir">重置为默认下载目录</string>
+    <string name="cd_threads_minus">减少并发线程</string>
+    <string name="cd_threads_plus">增加并发线程</string>
+    <string name="threads_set">并发线程已设为 %1$d</string>
+</resources>

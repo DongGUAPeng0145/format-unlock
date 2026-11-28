@@ -1,0 +1,81 @@
+格式转换及音乐解锁 (FormatUnlock)
+Copyright (C) 2026 FormatUnlock contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+------------------------------------------------------------------------
+为什么本项目是 GPL-3.0
+------------------------------------------------------------------------
+
+本项目通过 ffmpeg-kit 的 full-gpl 构建（FFmpeg 9.1 + x264/x265/Xvid/vid.stab 等
+GPL 组件）提供音视频转换能力。GPL 组件与应用程序链接后，整个分发物必须是
+GPL-3.0-or-later 兼容许可。因此本仓库整体以 GPL-3.0-or-later 发布。
+
+如果你需要闭源分发，请把 app/build.gradle.kts 里的
+  implementation(files("libs/ffmpeg-kit-full-gpl-3.0.0-beta01.aar"))
+替换为 non-GPL 的 ffmpeg-kit 变体（min / min-gpl-lts 之外的不含 --enable-gpl
+的构建），并移除对 x264/x265 等 GPL 编码器的调用。本项目源码本身的
+版权持有者不反对这种替换。
+
+------------------------------------------------------------------------
+第三方组件清单
+------------------------------------------------------------------------
+
+完整清单见 LICENSES/THIRD-PARTY.md，字体许可见 LICENSES/fonts/，
+FFmpegKit 与 FFmpeg 及其静态链接的第三方库的原始许可文件见
+LICENSES/ffmpeg-kit/（直接从 ffmpeg-kit AAR 的 LICENSES/ 目录原样提取）。
+
+关键组件摘要：
+
+1. ffmpeg-kit (full-gpl 3.0.0-beta01)
+   许可: LGPL-3.0-or-later；因启用 --enable-gpl，整个 bundle 为 GPL-3.0-or-later
+   来源: https://github.com/sk3llo/ffmpeg-kit
+   许可文件: LICENSES/ffmpeg-kit/ffmpeg-kit/LICENSE
+
+2. FFmpeg n9.1
+   许可: GPL-3.0-or-later（此构建）
+   来源: https://github.com/FFmpeg/FFmpeg
+   许可文件: LICENSES/ffmpeg-kit/FFmpeg/COPYING.GPLv3
+
+3. unlock-music（解密算法参考实现与测试夹具）
+   许可: MIT
+   来源: https://github.com/ix64/unlock-music
+   本项目 src/main/java/com/formatunlock/app/unlock/ 下的 TeaCipher.kt、
+   QmcCipher.kt、NcmDecryptor.kt、KgmDecryptor.kt 是对其 src/utils/tea.ts、
+   src/decrypt/qmc_cipher.ts、src/decrypt/ncm.ts、src/decrypt/kgm.ts 的
+   逐字节移植（Kotlin 重写）。app/src/test/resources/testdata/ 下的
+   td_* 夹具来自该项目的 testdata 目录。
+   MIT 允许再许可，因此这些文件在本仓库中以 GPL-3.0 分发（原始 MIT 条款
+   仍然有效，见 LICENSES/unlock-music-MIT.txt）。
+
+4. Barlow Condensed (akn_display.ttf, akn_text.ttf)
+   许可: SIL Open Font License 1.1
+   Copyright 2017 The Barlow Project Authors
+   https://github.com/jpt/barlow
+   许可文件: LICENSES/fonts/Barlow-OFL.txt
+
+5. Chakra Petch (akn_mono.ttf, akn_mono_bold.ttf)
+   许可: SIL Open Font License 1.1
+   Copyright 2018 The Chakra Petch Project Authors
+   https://github.com/m4rc1e/Chakra-Petch
+   许可文件: LICENSES/fonts/ChakraPetch-OFL.txt
+
+6. AndroidX / Material Components (Apache-2.0)
+   androidx.appcompat, androidx.core, androidx.viewpager2, androidx.recyclerview,
+   androidx.documentfile, com.google.android.material 等
+   许可文件: LICENSES/Apache-2.0.txt
+
+7. Kotlin 标准库与 kotlinx.coroutines
+   许可: Apache-2.0
+   https://github.com/JetBrains/kotlin

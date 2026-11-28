@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      Theme.FormatUnlock v3.0 —— 「档案终端」工业风
+      固定暗色，不跟随系统深浅；所有面板靠线条分层，不用阴影。
+    -->
+    <style name="Theme.FormatUnlock" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/primary_light</item>
+        <item name="colorOnPrimaryContainer">@color/primary</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/on_accent</item>
+        <item name="colorTertiary">@color/tertiary</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">@color/surface_alt</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/divider</item>
+        <item name="colorError">@color/error</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:fontFamily">@font/akn_text</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.FormatUnlock.Dialog</item>
+    </style>
+
+    <!-- ============ 形状：切角 ============ -->
+
+    <style name="Shape.Tech.Cut" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">0dp</item>
+        <item name="cornerSizeTopLeft">10dp</item>
+        <item name="cornerSizeBottomRight">10dp</item>
+    </style>
+
+    <style name="Shape.Tech.CutSmall" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">0dp</item>
+        <item name="cornerSizeTopLeft">5dp</item>
+        <item name="cornerSizeBottomRight">5dp</item>
+    </style>
+
+    <style name="Shape.Tech.Dialog" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">0dp</item>
+        <item name="cornerSizeTopLeft">18dp</item>
+        <item name="cornerSizeBottomRight">18dp</item>
+    </style>
+
+    <!-- ============ 弹窗 ============ -->
+
+    <style name="ThemeOverlay.FormatUnlock.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="shapeAppearanceOverlay">@style/Shape.Tech.Dialog</item>
+        <item name="alertDialogStyle">@style/Widget.Tech.Dialog</item>
+    </style>
+
+    <style name="Widget.Tech.Dialog" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/Shape.Tech.Dialog</item>
+        <item name="backgroundTint">@color/surface</item>
+    </style>
+
+    <!-- ============ 文本 ============ -->
+
+    <!-- 大标题：窄体大字，字距拉开，全大写感（中文不受影响） -->
+    <style name="Text.Title" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/akn_display</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">0.03</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="Text.Sub" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/akn_text</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <!-- 区块标题：小号窄体 + 大字距，方舟特有的「标签」感 -->
+    <style name="Text.Label" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/akn_mono_bold</item>
+        <item name="android:textSize">9.5sp</item>
+        <item name="android:letterSpacing">0.18</item>
+        <item name="android:textColor">@color/text_mute</item>
+    </style>
+
+    <style name="Text.Section" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/akn_display</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="Text.Body" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/akn_text</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <!-- 数值：等宽感窄体，用于统计/百分比/线程数 -->
+    <style name="Text.Num" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/akn_mono_bold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- ============ 按钮 ============ -->
+
+    <!-- 主按钮：琥珀实底 + 近黑字，切角 -->
+    <style name="Btn.Primary" parent="Widget.Material3.Button">
+        <item name="android:fontFamily">@font/akn_display</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0.07</item>
+        <item name="android:textColor">@color/on_accent</item>
+        <item name="backgroundTint">@color/primary</item>
+        <item name="rippleColor">@color/ripple_on_primary</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="shapeAppearanceOverlay">@style/Shape.Tech.Cut</item>
+        <item name="elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <!-- 次按钮：透明底 + 发丝边 -->
+    <style name="Btn.Ghost" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:fontFamily">@font/akn_display</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="backgroundTint">@color/surface</item>
+        <item name="strokeColor">@color/hud_line</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">@color/ripple</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="shapeAppearanceOverlay">@style/Shape.Tech.CutSmall</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <!-- 危险 / 强调次按钮 -->
+    <style name="Btn.GhostAmber" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:fontFamily">@font/akn_display</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="backgroundTint">@color/primary_light</item>
+        <item name="strokeColor">@color/primary</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">@color/nav_ripple</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="shapeAppearanceOverlay">@style/Shape.Tech.CutSmall</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <!-- ============ 进度 ============ -->
+
+    <style name="Widget.Tech.Progress" parent="Widget.AppCompat.ProgressBar.Horizontal">
+        <item name="android:progressDrawable">@drawable/progress_tech</item>
+        <item name="android:maxHeight">2.5dp</item>
+        <item name="android:minHeight">2.5dp</item>
+    </style>
+
+</resources>

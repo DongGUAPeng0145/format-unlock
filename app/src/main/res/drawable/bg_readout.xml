@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 读数条：深底 + 一圈发丝边，左缘一道琥珀短条 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/panel_fill_deep" />
+        </shape>
+    </item>
+    <item android:width="0.5dp" android:gravity="start">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/hud_line" />
+        </shape>
+    </item>
+</layer-list>
