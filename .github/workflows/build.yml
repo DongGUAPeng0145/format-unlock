@@ -134,8 +134,43 @@ jobs:
       - name: Write local.properties
         run: echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
 
-      # 仓库里没有 keys.properties 时，app/build.gradle.kts 会自动回退 debug 签名，
-      # 所以这里不注入任何私钥也能出包（只是签出来的 APK 只能测试用）。
+      # 从仓库 Secret 还原签名密钥。四个 secret 都配了才走正式签名；
+      # 缺任意一个就跳过，此时 app/build.gradle.kts 会回退 debug 签名（包只能测试用）。
+      #
+      # 需要的 secrets：
+      #   SIGNING_KEYSTORE_BASE64  keystore 的 base64（单行）
+      #   SIGNING_STORE_PASSWORD   keystore 口令
+      #   SIGNING_KEY_ALIAS        密钥别名
+      #   SIGNING_KEY_PASSWORD     密钥口令
+      - name: Restore signing key
+        id: signing
+        env:
+          KS_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KS_B64:-}" ] || [ -z "${STORE_PW:-}" ] || [ -z "${KEY_ALIAS:-}" ] || [ -z "${KEY_PW:-}" ]; then
+            echo "::warning::签名 secret 不全，本次使用 debug 签名（APK 不可用于正式分发）"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s' "$KS_B64" | base64 -d > formatunlock.jks
+          test -s formatunlock.jks
+          chmod 600 formatunlock.jks
+          {
+            echo "storeFile=formatunlock.jks"
+            echo "storePassword=$STORE_PW"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PW"
+          } > keys.properties
+          chmod 600 keys.properties
+          # 立刻校验口令正确，避免构建跑完 20 分钟才发现签名失败
+          keytool -list -keystore formatunlock.jks -storepass "$STORE_PW" -alias "$KEY_ALIAS" > /dev/null
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+          echo "签名密钥已还原（alias=$KEY_ALIAS）"
+
       - name: Assemble release APK
         run: ./gradlew :app:${{ matrix.task }} --no-daemon --stacktrace
 
@@ -150,6 +185,17 @@ jobs:
           cp "$SRC" "$DEST"
           echo "size=$(stat -c%s "$DEST")" >> "$GITHUB_OUTPUT"
           echo "md5=$(md5sum "$DEST" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Verify signature
+        run: |
+          set -euo pipefail
+          APK="out/${{ matrix.artifact }}.apk"
+          APKSIGNER="$(find "${ANDROID_SDK_ROOT}/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          "$APKSIGNER" verify --print-certs "$APK" | head -8
+
+      - name: Clean signing files
+        if: always()
+        run: rm -f keys.properties formatunlock.jks
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -176,4 +222,5 @@ jobs:
             echo "|---|---|"
             echo "| 大小 | ${{ steps.collect.outputs.size }} B |"
             echo "| MD5 | \`${{ steps.collect.outputs.md5 }}\` |"
+            echo "| 签名 | ${{ steps.signing.outputs.signed == 'true' && '正式密钥' || '⚠️ debug（仅测试）' }} |"
           } >> "$GITHUB_STEP_SUMMARY"
