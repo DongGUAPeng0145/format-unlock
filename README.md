@@ -159,6 +159,37 @@ app/src/main/java/com/formatunlock/app/
 
 ---
 
+## 维护者：配置签名密钥
+
+Release 页面上的 APK 需要用**同一把 key** 签名，才能覆盖安装旧版本。仓库里不放私钥，
+改为通过 GitHub Secrets 注入，工作流在构建前还原。
+
+在仓库 **Settings → Secrets and variables → Actions** 里添加下面 4 个 secret：
+
+| Secret 名 | 值 |
+|---|---|
+| `SIGNING_KEYSTORE_BASE64` | keystore 文件的 base64（单行，`base64 -w0 formatunlock.jks`） |
+| `SIGNING_STORE_PASSWORD` | keystore 口令 |
+| `SIGNING_KEY_ALIAS` | 密钥别名 |
+| `SIGNING_KEY_PASSWORD` | 密钥口令 |
+
+或用命令行一次性配置：
+
+```bash
+REPO=<你的用户名>/format-unlock
+base64 -w0 formatunlock.jks | gh secret set SIGNING_KEYSTORE_BASE64 --repo "$REPO"
+printf '%s' '<store_password>' | gh secret set SIGNING_STORE_PASSWORD --repo "$REPO"
+printf '%s' '<key_alias>'      | gh secret set SIGNING_KEY_ALIAS      --repo "$REPO"
+printf '%s' '<key_password>'   | gh secret set SIGNING_KEY_PASSWORD   --repo "$REPO"
+```
+
+四个 secret 缺任意一个时，工作流会打一条 `::warning::` 并回退 **debug 签名**——
+包能装能跑，但用户无法覆盖安装正式版，所以只在测试时这么用。
+构建日志的 Job summary 会标注本次是「正式密钥」还是「debug」，`Verify signature` 步骤会打印证书指纹。
+
+> 所需 token 权限：修改变量/secret 需要 **Fine-grained token 的 Secrets: Read and write**，
+> 或 classic token 的 `repo` + `workflow` scope。
+
 ## 许可证
 
 本项目以 **GNU General Public License v3.0 or later** 发布，全文见 [LICENSE](LICENSE)。
