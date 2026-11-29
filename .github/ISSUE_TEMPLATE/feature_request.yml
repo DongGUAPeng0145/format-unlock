@@ -17,7 +17,7 @@ body:
     attributes:
       label: 涉及模块
       options:
-        - 音乐解锁
+        - 音乐解密
         - 图片转换
         - 音频转换
         - 视频转换

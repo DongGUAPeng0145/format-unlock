@@ -1,6 +1,6 @@
-# 格式转换及音乐解锁 · Format Unlock
+# 音乐解密及格式转换 · Format Unlock
 
-一款**完全离线**的 Android 工具：把加密音乐文件还原成普通音频，并在图片 / 音频 / 视频之间互转格式。
+一款**完全离线**的 Android 工具：解密加密音乐文件还原普通音频，并在图片 / 音频 / 视频之间互转格式。
 
 界面是「明日方舟 / 终末地」式的暗色工业 HUD 风——琥珀色强调、切角面板、等宽数字；四个功能页左右滑动切换，所有操作项都直接摆在首页，没有二级页面。
 
@@ -10,7 +10,7 @@
 
 | 类型 | 格式 |
 |---|---|
-| 音乐解锁 | 网易云 `.ncm`；QQ 音乐 `.qmc` `.qmc0` `.qmc3` `.qmcflac` `.qmcogg` `.mflac` `.mflac0` `.mgg` `.mgg0` `.mgg1` `.mggl`；酷狗 `.kgm` `.vpr` |
+| 音乐解密 | 网易云 `.ncm`；QQ 音乐 `.qmc` `.qmc0` `.qmc3` `.qmcflac` `.qmcogg` `.mflac` `.mflac0` `.mgg` `.mgg0` `.mgg1` `.mggl`；酷狗 `.kgm` `.vpr` |
 | 图片 | PNG · JPG · WEBP · BMP · ICO（质量 95 / 85 / 70 / 50%） |
 | 音频 | MP3 · FLAC · WAV · M4A · OGG · OPUS（码率 128 / 192 / 256 / 320 kbps） |
 | 视频 | MP4 · WEBM · MKV · MOV · AVI · GIF（分辨率 原始 / 1080p / 720p / 480p） |

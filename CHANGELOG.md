@@ -2,6 +2,20 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；`versionCode` 随每次发布单调 +1。
 
+## [5.3.0] - 2026-11-29
+
+`versionCode 9`
+
+### 变更
+
+- **应用更名**：`格式转换及音乐解锁` → **`音乐解密及格式转换`**。
+  桌面图标名、顶栏页签（音乐解密 / 图片转换 / 音频转换 / 视频转换）、
+  解锁页标题、按钮文案（开始解密 / 解密中… / 已解密）与 `NOTICE`、第三方清单、
+  应用内许可页同步更新。
+- 包名、签名、数据目录不变，可直接覆盖安装，已选的文件与输出目录设置保留。
+
+---
+
 ## [5.2.0] - 2026-11-28
 
 `versionCode 8`
@@ -18,9 +32,6 @@
 ### 变更
 
 - 签名配置改为读取根目录 `keys.properties`，文件缺失时自动回退 debug 签名；私钥不入库。
-- `ffmpeg-kit` 依赖优先使用 Maven 坐标 `com.antonkarpenko:ffmpeg-kit-full-gpl:3.0.0-beta01`，
-  `app/libs/` 下存在同名 AAR 时改用本地文件（利于离线构建）。
-- Gradle 仓库顺序调整为「官方优先、镜像兜底」，`USE_MAVEN_MIRRORS=1` 时启用阿里云镜像。
 
 ## [5.1.0] - 2026-11-28
 
@@ -28,10 +39,11 @@
 
 ### 修复
 
-- **选中的输出格式胶囊没有高亮**。根因是 `Chips.applyState()` 里的
-  `backgroundTintList = ColorTransparent` 把 `GradientDrawable` 的实色填充与描边一起抹成了透明。
-  移除该 tint 后，选中态改为「琥珀实底 + 近黑文字 + BOLD」，未选中态是「深灰底 + 细描边 + 灰字」。
-- 点击格式胶囊后自动横向滚动到可见位置。
+- **目标格式胶囊看不到选中状态**：`Chips.applyState()` 里残留的
+  `backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)`
+  把实色填充与描边一并抹成透明，导致整排格式胶囊都像"没有底"。
+  删掉该 tint 后选中项恢复为琥珀实底 + 近黑粗体字，未选中为深灰底 + 灰字。
+- 点击胶囊后自动横向滚动到可见位置。
 
 ## [5.0.0] - 2026-11-28
 
@@ -39,11 +51,12 @@
 
 ### 变更
 
-- **移除全部自绘 View**（`TechPanelLayout` / `HudChipDrawable`），四个布局重写为标准控件 +
-  shape drawable。此前部分机型上界面渲染异常，这一版把可疑层整体拿掉。
-- `Chips` 改用标准 `GradientDrawable`，入场动画改为「先 addView 再 animate」，消除永久透明风险。
-- 新增 `CrashGuard`，崩溃日志写到 `Android/data/com.formatunlock.app/files/log/crash-last.txt`。
-- ViewPager2 相邻页 alpha 衰减从 0.65 降到 0.45，并在 `onPageSelected` 强制复位当前页。
+- **移除全部自绘控件**。`TechPanelLayout`（切角面板）与 `HudChipDrawable`（八边形胶囊）
+  从关键路径删除，四个界面全部改为标准 `LinearLayout` / `MaterialButton` / `ProgressBar`
+  加纯 shape 背景；`Chips` 改用 `GradientDrawable`。
+- 胶囊入场动画重排：先 `addView` 再启动动画，消除动画未执行导致的永久透明。
+- ViewPager2 相邻页透明度衰减从 0.65 降到 0.45，并在 `onPageSelected` 兜底复位当前页 alpha。
+- 新增 `CrashGuard`：捕获未处理异常写入 `files/log/crash-last.txt`，便于用户反馈。
 
 ## [4.0.0] - 2026-11-28
 
@@ -51,7 +64,7 @@
 
 ### 变更
 
-- 版面重排，参考 FLClash 与 SukiSU 的布局结构（顶部 AppBar + 总览卡 + 分页 + 底栏）。
+- 界面排布参考 FLClash / SukiSU 重组：顶部 hero + 总览卡（统计 / 输出目录 / 并发）+ 分页内容 + 底部页签指示条。
 
 ## [3.0.0] - 2026-11-28
 
@@ -59,9 +72,8 @@
 
 ### 变更
 
-- **界面整体重做**：改为「明日方舟 / 终末地」风格——琥珀色强调、切角面板、等宽数字、
-  等宽小标签。字体换成 Barlow Condensed + Chakra Petch（均为 SIL OFL 1.1）。
-- 四个功能页改为 ViewPager2 左右滑动切换。
+- **整体视觉重做**，放弃原有青蓝 HUD，改为琥珀工业「档案终端」风：
+  近黑石墨底、四角切角面板、双线描边、等宽数字（Chakra Petch）与窄体标题（Barlow Condensed）。
 
 ## [2.1.0] - 2026-11-28
 
@@ -69,8 +81,8 @@
 
 ### 变更
 
-- 所有可选项（输出格式、参数、输出目录、并发数）上提到首页，不再有二级页面。
-- 删除底部导航栏，改用页码指示器 + 滑动进度条。
+- 所有可选项前置到首页（输出目录、并发线程、格式、参数），取消二级设置页。
+- 界面切换改为纯左右滑动，底部导航栏替换为页签文字 + 进度指示条。
 
 ## [2.0.0] - 2026-11-28
 
@@ -78,14 +90,11 @@
 
 ### 新增
 
-- 全局任务引擎 `TaskHub`：有界线程池、可调并发、实时进度、单任务/整队取消。
-- 输出目录可选（SAF `OpenDocumentTree` + 持久化授权），默认仍写系统「下载」目录。
-- 深色配色、ViewPager2 切页动画。
-
-### 变更
-
-- 所有 `Executors.newSingleThreadExecutor()` 改为 `TaskHub` 提交，四类任务共享队列。
-- 音视频转换改用 `FFmpegKit.executeAsync` + `Statistics` 回调上报进度，支持取消。
+- 采用 Material 3 + 渐变头部的现代化界面，ViewPager2 左右滑动切页。
+- **用户可选输出目录**：SAF `OpenDocumentTree` + 持久化授权，默认仍为系统「下载」。
+- **全局多线程任务引擎** `TaskHub`：有界线程池、并发数可调、单任务与整队取消、进度节流。
+- 音视频转换改用 `FFmpegKit.executeAsync` + `Statistics` 实时进度，取消时同步 `FFmpegKit.cancel(sessionId)`。
+- 图片转换增加降采样与 `OutOfMemoryError` 兜底；BMP 改逐行写出。
 
 ## [1.0.0] - 2026-11-28
 
@@ -93,9 +102,10 @@
 
 ### 新增
 
-- 首个版本：音乐解锁（NCM / QMC / KGM / VPR）+ 图片 / 音频 / 视频格式互转。
+- 首个版本：音乐解密（NCM / QMC / KGM / VPR）+ 图片 / 音频 / 视频格式互转。
 - 纯 Kotlin 解密核心，8 个单测对照 unlock-music 官方夹具。
 
+[5.3.0]: https://github.com/DongGUAPeng0145/format-unlock/releases/tag/v5.3.0
 [5.2.0]: https://github.com/DongGUAPeng0145/format-unlock/releases/tag/v5.2.0
 [5.1.0]: https://github.com/DongGUAPeng0145/format-unlock/releases/tag/v5.1.0
 [5.0.0]: https://github.com/DongGUAPeng0145/format-unlock/releases/tag/v5.0.0

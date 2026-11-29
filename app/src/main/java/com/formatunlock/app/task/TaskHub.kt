@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * 全局任务引擎：解锁 / 图片 / 音频 / 视频四个页面共用同一个可调线程池。
+ * 全局任务引擎：解密 / 图片 / 音频 / 视频四个页面共用同一个可调线程池。
  *
  * 设计要点：
  *  - 池大小 1..CPU 数，取自设置，改完立即生效（旧池 shutdown，新任务进新池）；

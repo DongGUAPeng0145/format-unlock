@@ -12,7 +12,7 @@ import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 
 /**
- * 解锁编排器：按魔数/扩展名识别 ncm / kgm / vpr / qmc 系列，
+ * 解密编排器：按魔数/扩展名识别 ncm / kgm / vpr / qmc 系列，
  * 流式解密到输出流。QMC 通过文件尾原始密钥派生密钥（QTag 或 LE 长度尾）。
  */
 object UnlockCore {

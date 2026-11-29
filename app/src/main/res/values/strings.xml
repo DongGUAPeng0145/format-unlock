@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">格式转换及音乐解锁</string>
+    <string name="app_name">音乐解密及格式转换</string>
 
     <!-- 底部导航 -->
-    <string name="tab_unlock">音乐解锁</string>
+    <string name="tab_unlock">音乐解密</string>
     <string name="tab_image">图片转换</string>
     <string name="tab_audio">音频转换</string>
     <string name="tab_video">视频转换</string>
@@ -29,8 +29,8 @@
     <string name="select_at_least_one">请先选择文件</string>
 
     <!-- 顶部标题区 -->
-    <string name="hero_unlock_title">音乐解锁</string>
-    <string name="hero_unlock_sub">解锁网易云 / QQ音乐 / 酷狗等加密音频，还原为可播放的 mp3、flac</string>
+    <string name="hero_unlock_title">音乐解密</string>
+    <string name="hero_unlock_sub">解密网易云 / QQ音乐 / 酷狗等加密音频，还原为可播放的 mp3、flac</string>
     <string name="hero_image_title">图片转换</string>
     <string name="hero_image_sub">批量转换 PNG / JPG / WebP / BMP / ICO，图片永远不上传，全部本地处理</string>
     <string name="hero_audio_title">音频转换</string>
@@ -38,12 +38,12 @@
     <string name="hero_video_title">视频转换</string>
     <string name="hero_video_sub">MP4 / WebM / MKV / MOV / AVI / GIF 互转，支持分辨率与压缩强度调整</string>
 
-    <!-- 音乐解锁 -->
-    <string name="unlock_action">开始解锁</string>
-    <string name="unlock_desc">支持网易云 .ncm、QQ音乐 .qmc/.mflac/.mgg、酷狗 .kgm/.vpr 等加密音乐文件，解锁后保存为标准 mp3/flac 等格式</string>
+    <!-- 音乐解密 -->
+    <string name="unlock_action">开始解密</string>
+    <string name="unlock_desc">支持网易云 .ncm、QQ音乐 .qmc/.mflac/.mgg、酷狗 .kgm/.vpr 等加密音乐文件，解密后保存为标准 mp3/flac 等格式</string>
     <string name="unlock_format_hint">支持格式：ncm / qmc0 / qmc2 / qmc3 / qmcflac / qmcogg / mflac / mflac0 / mgg / mgg0 / mgg1 / mggl / kgm / kgma / vpr / tkm / bkcmp3 等</string>
-    <string name="unlocked">已解锁</string>
-    <string name="unlocking">解锁中…</string>
+    <string name="unlocked">已解密</string>
+    <string name="unlocking">解密中…</string>
 
     <!-- 图片转换 -->
     <string name="image_desc">选择图片，转换为 PNG / JPG / WebP / BMP / ICO，支持批量处理</string>
@@ -135,7 +135,7 @@
     <string name="version_line">版本 %1$s</string>
 
     <!-- HUD 界面文案 -->
-    <string name="hud_brand">FORMAT · UNLOCK</string>
+    <string name="hud_brand">DECRYPT · CONVERT</string>
     <string name="hud_standby">STANDBY</string>
     <string name="hud_active">PROCESSING</string>
     <string name="hud_section_action">操作台 / ACTION</string>

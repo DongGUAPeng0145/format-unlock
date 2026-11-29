@@ -110,7 +110,7 @@ else
     VIS="--private"
     [ "$PUBLIC" = "1" ] && VIS="--public"
     info "创建 GitHub 仓库（$REPO，$([ "$PUBLIC" = 1 ] && echo 公开 || echo 私有)）"
-    gh repo create "$REPO" $VIS --source=. --remote=origin --description "离线安卓工具：加密音乐解锁 + 图片/音频/视频格式互转" --push || {
+    gh repo create "$REPO" $VIS --source=. --remote=origin --description "离线安卓工具：加密音乐解密 + 图片/音频/视频格式互转" --push || {
         die "创建仓库失败。可能已存在，试试：git remote add origin git@github.com:<你>/$REPO.git"
     }
     ok "仓库已创建并推送"
