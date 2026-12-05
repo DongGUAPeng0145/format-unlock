@@ -292,4 +292,107 @@
     <string name="dialog_no">取消</string>
     <string name="unknown">未知</string>
     <string name="none">无</string>
+
+    <!-- ================= v6.1 媒体信息查看 ================= -->
+    <string name="info_entry">信息</string>
+    <string name="info_title">媒体信息</string>
+    <string name="info_desc">选择音频 / 视频 / 图片，查看容器、编码、分辨率与码率</string>
+    <string name="info_pick">选择文件</string>
+    <string name="info_copy">复制报告</string>
+    <string name="info_empty">还没有选择文件</string>
+    <string name="info_probing">正在探测…</string>
+    <string name="info_done">探测完成：%1$d 组信息</string>
+    <string name="info_failed">探测失败：%1$s</string>
+    <string name="info_not_supported">当前系统不支持直接探测该文件</string>
+    <string name="info_not_media">不是可识别的媒体文件</string>
+    <string name="info_nothing_to_copy">还没有可复制的报告</string>
+    <string name="info_copied">报告已复制到剪贴板</string>
+    <string name="info_copy_failed">复制失败</string>
+
+    <string name="info_section_container">容器 / CONTAINER</string>
+    <string name="info_section_stream">流 / STREAM</string>
+    <string name="info_section_tags">标签 / TAGS</string>
+
+    <string name="info_file">文件名</string>
+    <string name="info_format">格式</string>
+    <string name="info_format_long">格式全称</string>
+    <string name="info_duration">时长</string>
+    <string name="info_size">体积</string>
+    <string name="info_bitrate">码率</string>
+    <string name="info_start_time">起始时间</string>
+
+    <string name="info_stream_index">索引</string>
+    <string name="info_stream_type">类型</string>
+    <string name="info_codec">编码</string>
+    <string name="info_codec_short">编码名</string>
+    <string name="info_pixel_format">像素格式</string>
+    <string name="info_resolution">分辨率</string>
+    <string name="info_sar">像素宽高比</string>
+    <string name="info_dar">显示宽高比</string>
+    <string name="info_fps">帧率</string>
+    <string name="info_sample_rate">采样率</string>
+    <string name="info_channels">声道布局</string>
+    <string name="info_sample_format">采样格式</string>
+    <string name="info_language">语言</string>
+
+    <string name="info_tag_title">标题</string>
+    <string name="info_tag_artist">艺术家</string>
+    <string name="info_tag_album">专辑</string>
+    <string name="info_tag_encoder">编码器</string>
+    <string name="info_tag_comment">备注</string>
+
+    <string name="info_type_video">视频</string>
+    <string name="info_type_audio">音频</string>
+    <string name="info_type_subtitle">字幕</string>
+
+    <!-- ================= v6.1 文件哈希校验 ================= -->
+    <string name="hash_entry">校验</string>
+    <string name="hash_title">哈希校验</string>
+    <string name="hash_desc">选择文件，计算 MD5 / SHA-1 / SHA-256，可粘贴官方值比对</string>
+    <string name="hash_pick">选择文件</string>
+    <string name="hash_stop">停止</string>
+    <string name="hash_busy">正在计算，请先停止</string>
+    <string name="hash_empty">还没有选择文件</string>
+    <string name="hash_running">正在读取 %1$s…</string>
+    <string name="hash_progress">%1$s · %2$s %3$d%%</string>
+    <string name="hash_done">%1$s · %2$s</string>
+    <string name="hash_failed">计算失败：%1$s</string>
+    <string name="hash_stopped">已停止计算</string>
+    <string name="hash_copy">复制</string>
+    <string name="hash_copied">%1$s 已复制到剪贴板</string>
+
+    <string name="hash_compare_label">比对 / COMPARE</string>
+    <string name="hash_compare_hint">粘贴官方公布的哈希值</string>
+    <string name="hash_verify">比对</string>
+    <string name="hash_verify_ok">一致 · 与 %1$s 匹配</string>
+    <string name="hash_verify_bad">不一致 · 与三个算法都不匹配</string>
+    <string name="hash_verify_no_result">还没有可比对的结果</string>
+
+    <!-- ================= v6.1 重复文件检测 ================= -->
+    <string name="dup_entry">查重</string>
+    <string name="dup_title">重复文件</string>
+    <string name="dup_desc">按大小 → 头尾指纹 → 全量哈希三级筛选，找出内容完全相同的文件</string>
+    <string name="dup_scan">开始扫描</string>
+    <string name="dup_scanning">正在扫描…</string>
+    <string name="dup_none">没有发现重复文件</string>
+    <string name="dup_done">发现 %1$d 组重复，可释放 %2$s</string>
+    <string name="dup_stage_quick">头尾指纹 %1$d / %2$d</string>
+    <string name="dup_stage_hash">全量哈希 %1$d / %2$d</string>
+
+    <string name="dup_type_all">全部</string>
+    <string name="dup_type_image">图片</string>
+    <string name="dup_type_audio">音频</string>
+    <string name="dup_type_video">视频</string>
+
+    <string name="dup_group_title">%1$d 份相同</string>
+    <string name="dup_group_sub">单个 %1$s · 可释放 %2$s</string>
+    <string name="dup_keep">保留 · %1$s</string>
+
+    <string name="dup_delete_all">删除所选</string>
+    <string name="dup_delete_selected">删除所选（%1$d）</string>
+    <string name="dup_selected_hint">已选 %1$d 个副本，可释放 %2$s</string>
+    <string name="dup_delete_confirm">删除重复副本</string>
+    <string name="dup_delete_msg">将永久删除 %1$d 个文件，释放 %2$s。此操作不可撤销。</string>
+    <string name="dup_deleting">正在删除…</string>
+    <string name="dup_deleted">已删除 %1$d / %2$d 个文件</string>
 </resources>

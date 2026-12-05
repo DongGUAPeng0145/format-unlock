@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 重复文件检测：两张叠放的文档 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF111827"
+        android:pathData="M8 2c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8l-6-6H8zm7 7V3.5L20.5 9H15zM4 6v14c0 1.1.9 2 2 2h12v-2H6V6H4z" />
+</vector>

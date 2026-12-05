@@ -2,6 +2,50 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；`versionCode` 随每次发布单调 +1。
 
+## [6.1.0] - 2026-12-05
+
+`versionCode 12`
+
+### 新增
+
+- **媒体信息查看**（`InfoActivity`）：选任意音视频 / 图片，用 `FFprobeKit` 读出容器与每条流
+  的完整参数——容器格式、时长、码率、文件大小、起始时间；视频流的分辨率、SAR / DAR、
+  平均帧率、编码、像素格式；音频流的采样率、声道布局、采样格式；以及容器与流上的
+  title / artist / album / language 等标签。结果按「容器 + 每条流」分卡展示，
+  可一键复制为纯文本报告。
+  - 直接通过 `FFmpegKitConfig.getSafParameterForRead` 把 SAF URI 交给 ffprobe，
+    **不把文件拷进 cacheDir**，大文件也能秒开。
+- **文件哈希校验**（`HashActivity`）：一次算出 MD5 / SHA-1 / SHA-256 三个摘要，
+  64 KiB 流式读取、边算边报进度，可随时停止；每行摘要可单独复制。
+  提供「与期望值比对」输入框：粘贴官方发布的校验值后自动判定一致 / 不一致
+  （不区分大小写与首尾空白）。
+- **重复文件检测**（`DuplicateActivity`）：扫描图片 / 音频 / 视频三类的重复文件，
+  三级筛选避免全量读盘：
+  1. 先按文件大小分桶，只有一个文件的桶直接丢弃；
+  2. 同大小组再算「快速指纹」（文件大小 + 头尾各 128 KiB 的 MD5）；
+  3. 只有指纹相同的组才做全量 SHA-256 定案。
+
+  结果按「可释放空间」降序排列，每组自动勾选**除修改时间最新者之外的副本**，
+  保留项标绿并注明「保留」。可一键删除已勾选的副本，或手动调整勾选；
+  删除后自动重扫。全部读取与删除都在后台线程完成，主线程不阻塞。
+
+### 变更
+
+- 首页工具行由 5 个入口扩为 8 个（新增「信息」「校验」「查重」）。
+
+### 修复
+
+- `DuplicateActivity` 的线程命名与局部变量 `name` 冲突（`name = "dup"` 被解析为给
+  `name` 赋值），改为 `this.name`。
+- `DuplicateActivity` 的指纹循环里按大小分桶后未解构出 `size`，导致取指纹时拿不到文件大小。
+
+### 校验
+
+- `testArm64DebugUnitTest` 8/8 通过；`check_res.py` 静态引用审计 `MISSING 1`（仅
+  `?attr/colorSurface`，Material 库自带属性，非本项目声明）；`verify_apk.py` 全部通过
+  （四主题 50/50 attr、文字/底色组合全部 ≥4.5:1、标题字符串齐全）。
+- 双 ABI `assembleArm64Release` + `assembleArm32Release` BUILD SUCCESSFUL。
+
 ## [6.0.1] - 2026-12-05
 
 `versionCode 11`

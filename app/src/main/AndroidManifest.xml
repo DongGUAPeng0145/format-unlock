@@ -100,5 +100,26 @@
             android:exported="false"
             android:label="@string/history_title"
             android:parentActivityName=".MainActivity" />
+
+        <!-- v6.1：媒体信息查看（FFprobeKit 探测 SAF uri，不拷文件） -->
+        <activity
+            android:name=".InfoActivity"
+            android:exported="false"
+            android:label="@string/info_title"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- v6.1：文件哈希校验（流式 MD5 / SHA-1 / SHA-256，可粘贴官方值比对） -->
+        <activity
+            android:name=".HashActivity"
+            android:exported="false"
+            android:label="@string/hash_title"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- v6.1：重复文件检测（大小 → 头尾指纹 → 全量哈希三级筛选） -->
+        <activity
+            android:name=".DuplicateActivity"
+            android:exported="false"
+            android:label="@string/dup_title"
+            android:parentActivityName=".MainActivity" />
     </application>
 </manifest>

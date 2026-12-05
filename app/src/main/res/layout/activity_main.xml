@@ -231,6 +231,93 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/btn_info"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:tag="stepper">
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="@string/info_title"
+                    android:src="@drawable/ic_info"
+                    android:tag="icon_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:includeFontPadding="false"
+                    android:text="@string/info_entry"
+                    android:textSize="12sp"
+                    android:tag="text" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btn_hash"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:tag="stepper">
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="@string/hash_title"
+                    android:src="@drawable/ic_hash"
+                    android:tag="icon_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:includeFontPadding="false"
+                    android:text="@string/hash_entry"
+                    android:textSize="12sp"
+                    android:tag="text" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btn_dup"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:tag="stepper">
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="@string/dup_title"
+                    android:src="@drawable/ic_duplicate"
+                    android:tag="icon_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:includeFontPadding="false"
+                    android:text="@string/dup_entry"
+                    android:textSize="12sp"
+                    android:tag="text" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/btn_theme"
                 android:layout_width="0dp"
                 android:layout_height="34dp"

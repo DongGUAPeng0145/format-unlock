@@ -321,6 +321,16 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btn_theme).setOnClickListener {
             runCatching { startActivity(Intent(this, ThemeActivity::class.java)) }
         }
+        // v6.1 新增工具入口：媒体信息 / 哈希校验 / 重复文件
+        findViewById<View>(R.id.btn_info).setOnClickListener {
+            runCatching { startActivity(Intent(this, InfoActivity::class.java)) }
+        }
+        findViewById<View>(R.id.btn_hash).setOnClickListener {
+            runCatching { startActivity(Intent(this, HashActivity::class.java)) }
+        }
+        findViewById<View>(R.id.btn_dup).setOnClickListener {
+            runCatching { startActivity(Intent(this, DuplicateActivity::class.java)) }
+        }
         findViewById<View>(R.id.btn_history).setOnClickListener {
             runCatching { startActivity(Intent(this, HistoryActivity::class.java)) }
         }
@@ -333,7 +343,8 @@ class MainActivity : AppCompatActivity() {
         listOf(
             R.id.btn_pick_dir, R.id.btn_open_dir_global, R.id.btn_reset_dir_global,
             R.id.btn_threads_minus, R.id.btn_threads_plus, R.id.btn_scan, R.id.btn_ocr,
-            R.id.btn_outputs, R.id.btn_presets, R.id.btn_theme, R.id.btn_history, R.id.btn_licenses
+            R.id.btn_outputs, R.id.btn_presets, R.id.btn_theme, R.id.btn_history, R.id.btn_licenses,
+            R.id.btn_info, R.id.btn_hash, R.id.btn_dup
         ).forEach { Motion.attachPress(findViewById(it)) }
     }
 
