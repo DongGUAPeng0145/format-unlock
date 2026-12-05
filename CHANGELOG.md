@@ -2,6 +2,28 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；`versionCode` 随每次发布单调 +1。
 
+## [7.0.1] - 2026-12-05
+
+`versionCode 14`
+
+### 修复
+
+- **启动即闪退（严重）**：`MainActivity.onCreate` 在 `setContentView` 之后同步调用首页的
+  扫描回调，而 `ViewPager2` 是懒加载的 —— 此刻首页的 `onCreateView` 还没跑过，
+  15 个 `lateinit` 字段全部未初始化，一碰就抛 `UninitializedPropertyAccessException`。
+  三条启动路径都会撞上：首次安装且未授权（走「需要权限」分支）、已授权（走开始扫描分支）、
+  同进程第二次打开（走缓存回填分支）。
+  - `ui/TabPage.kt` 新增 `val isCreated: Boolean`（视图是否已建好）作为统一的守卫入口。
+  - `ui/HomePage.kt` 的 `onScanStarted()` / `onScanProgress()` / `onScanFinished()`
+    全部加上 `isCreated` 守卫；视图建好之前收到的结果存进 `pendingResult`，
+    等 `onCreateView` 末尾由 `replayPending()` 补播，不会丢也不会崩。
+  - `ui/ConvertPage.kt` 的 `onFilesPicked()` 给 `Anim.bump(pickLabel)` 补上初始化守卫。
+  - `MainActivity.onCreate` 把扫描启动移到 `switchPage(0)` 之后并推迟到下一帧
+    （`root.post { }`），从顺序上根除同类问题。
+
+  > 这个缺陷在本机无 emulator / adb 的环境里无法通过编译或单元测试发现，
+  > 是靠逐行追调用链定位的。
+
 ## [7.0.0] - 2026-12-05
 
 `versionCode 13`

@@ -48,6 +48,15 @@ class HomePage(host: TabHost) : TabPage(host) {
 
     private val selected = LinkedHashSet<String>()
 
+    /**
+     * 视图建好之前收到的扫描回调先存这里，等 [onCreateView] 跑完再回放。
+     *
+     * 宿主 `onCreate` 会在 `setContentView` 之后、ViewPager2 首次 layout 之前同步调
+     * [onScanStarted] / [onScanFinished]，那时本页的 15 个 lateinit 字段都还没赋值。
+     */
+    private var pendingStarted: Boolean = false
+    private var pendingResult: LockedScanner.Result? = null
+
     override fun onCreateView(parent: ViewGroup): View {
         val scroll = android.widget.ScrollView(ctx).apply {
             isVerticalScrollBarEnabled = false
@@ -167,7 +176,21 @@ class HomePage(host: TabHost) : TabPage(host) {
         })
 
         refreshButtons()
+        replayPending()
         return scroll
+    }
+
+    /** 把视图建好之前攒下的扫描回调补播一遍。 */
+    private fun replayPending() {
+        if (pendingStarted) {
+            pendingStarted = false
+            scanBar.isIndeterminate = true
+            scanStatus.text = ctx.getString(R.string.locked_scan_hint)
+            btnRescan.isEnabled = false
+        }
+        val result = pendingResult ?: return
+        pendingResult = null
+        applyScanResult(result)
     }
 
     private fun statCell(row: LinearLayout, label: CharSequence): TextView {
@@ -211,6 +234,10 @@ class HomePage(host: TabHost) : TabPage(host) {
 
     /** 扫描开始。 */
     fun onScanStarted() {
+        if (!isCreated) {
+            pendingStarted = true
+            return
+        }
         scanBar.isIndeterminate = true
         scanStatus.text = ctx.getString(R.string.locked_scan_hint)
         btnRescan.isEnabled = false
@@ -218,11 +245,20 @@ class HomePage(host: TabHost) : TabPage(host) {
 
     /** 扫描进度（已检查的文件行数）。 */
     fun onScanProgress(scanned: Int) {
+        if (!isCreated) return
         scanStatus.text = ctx.getString(R.string.locked_scanning, scanned)
     }
 
     /** 扫描结束。 */
     fun onScanFinished(result: LockedScanner.Result) {
+        if (!isCreated) {
+            pendingResult = result
+            return
+        }
+        applyScanResult(result)
+    }
+
+    private fun applyScanResult(result: LockedScanner.Result) {
         scanBar.isIndeterminate = false
         btnRescan.isEnabled = true
         if (result.error != null) {

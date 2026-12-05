@@ -114,15 +114,23 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
         Painter.apply(root)
         Anim.settleOnLayout(root)
 
-        // 首页：启动即扫（有缓存先显示缓存）
-        showCachedScan()
-        if (Prefs.autoScanLocked(this)) {
-            requestLockedScan(false)
-        }
-
         // 首次进入时 ViewPager2 不会回调 onPageSelected，
         // 必须手动调一次，否则首页的 onShown 与转换页的 TaskHub 监听都不会注册。
         switchPage(0)
+
+        // 首页：启动即扫（有缓存先显示缓存）。
+        //
+        // 必须排在 switchPage(0) 之后并推迟到下一帧：ViewPager2 是懒加载的，
+        // 此刻 HomePage 的视图多半还没建（onBindViewHolder 要等第一次 layout 才跑），
+        // 同步回调会撞 UninitializedPropertyAccessException —— v7.0.0「点开就闪退」。
+        // HomePage 内部另有 isCreated 守卫与 pending 回放兜底，这里只是把顺序摆正。
+        root.post {
+            if (isFinishing || isDestroyed) return@post
+            showCachedScan()
+            if (Prefs.autoScanLocked(this)) {
+                requestLockedScan(false)
+            }
+        }
     }
 
     // ── 布局 ────────────────────────────────────────────────

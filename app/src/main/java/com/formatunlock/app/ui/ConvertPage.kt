@@ -210,7 +210,7 @@ class ConvertPage(host: TabHost) : TabPage(host), TaskHub.Listener {
         picked.clear()
         picked.addAll(uris)
         refreshPickLabel()
-        if (uris.isNotEmpty()) Anim.bump(pickLabel, 1.06f, 180L)
+        if (uris.isNotEmpty() && ::pickLabel.isInitialized) Anim.bump(pickLabel, 1.06f, 180L)
     }
 
     private fun refreshPickLabel() {

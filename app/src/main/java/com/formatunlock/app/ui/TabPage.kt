@@ -29,6 +29,16 @@ abstract class TabPage(protected val host: TabHost) {
     /** 页面标题（用于页面指示器与无障碍）。 */
     abstract val titleRes: Int
 
+    /**
+     * 视图是否已经建好。
+     *
+     * ViewPager2 是懒加载的：宿主 `onCreate` 里 `setContentView` 之后立刻同步回调页面方法时，
+     * 页面的 `onCreateView` 往往还没跑过（要等第一次 layout 才由 `onBindViewHolder` 触发）。
+     * 页面所有对外回调都应先用它（或 `::field.isInitialized`）挡一下，否则会撞
+     * `UninitializedPropertyAccessException` —— v7.0.0「点开就闪退」就是这么来的。
+     */
+    val isCreated: Boolean get() = cached != null
+
     /** 建视图。只会被调用一次。 */
     abstract fun onCreateView(parent: ViewGroup): View
 
