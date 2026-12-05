@@ -2,6 +2,77 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；`versionCode` 随每次发布单调 +1。
 
+## [6.0.0] - 2026-12-05
+
+`versionCode 10`
+
+### 新增
+
+- **四套主题，可在「主题」页实时切换**（切换后 Activity 自动 `recreate()` 生效）：
+
+  | 主题 | 风格 | 主色 |
+  | --- | --- | --- |
+  | 罗德岛（默认） | 琥珀工业档案终端 | `#FFB92E` |
+  | 终末地 · 武陵 | 浅色纸感 + 青绿 | `#0F9E85` |
+  | 绝区零 | 高饱和荧光撞色 | `#D8F400` + `#FF3D8B` |
+  | 崩坏：星穹铁道 | 深空蓝金 | `#F2C56B` + `#63C6F5` |
+
+  形状（切角 / 圆角 / 描边粗细）、字体族、字号缩放全部由 `ThemeEngine` 运行时按主题绘制，
+  布局文件只表达角色（`android:tag`），四套主题共用同一份布局。
+
+- **文件扫描**（`ScanActivity`）：按「全部 / 音频 / 图片 / 视频 / 已加密」五类扫描 MediaStore，
+  可多选后一键加入当前功能页队列；「已加密」类识别 `ncm` / `qmc*` / `mflac*` / `mgg*` /
+  `kgm` / `kgma` / `vpr` / `tkm` / `bkcmp3` 等加密音乐扩展名。
+- **图片扫描为文档**（`OcrFragment` + `convert/OcrScanner.kt`）：第五个功能页，把图片 / 截图 /
+  照片里的文字识别出来，导出为可编辑文档。
+  - 识别引擎用 Google ML Kit 的 **bundled 离线模型**（`text-recognition` 16.0.1 +
+    `text-recognition-chinese` 16.0.1），模型权重随 APK 的
+    `assets/mlkit-google-ocr-models/` 分发，**运行时不联网、不需要 Google Play Services、
+    图片不上传**。
+  - 三种输出格式：**TXT**（纯文本）、**DOCX**（手写 OOXML，Word / WPS / LibreOffice 可打开）、
+    **PDF**（A4 自动折行分页）。
+  - 三种识别语言：**中英混合**（latin + chinese 两个识别器各跑一遍取较长结果）、
+    **中文优先**、**英文优先**；两种排版：**保留原版式** / **合并成段落**。
+  - 复用 `ImageConverter` 的下采样解码（上限 600 万像素 / 8192 边长），大图不会 OOM；
+    识别器进程内常驻、并发共用不关闭，任务走 `TaskHub` 线程池，与其它转换任务统一排队。
+  - 文件扫描页在该功能页下会多出「文档图片」类型，只列 `jpg/jpeg/png/webp/bmp/heic/heif/tif/tiff`。
+- **输出文件管理**（`OutputsActivity`）：记录每个成功任务的产物 URI、文件名、大小、时间，
+  可打开所在位置或单条删除。
+- **转换预设**（`PresetsActivity`）：保存「功能页 + 目标格式 + 参数」组合，下次一键套用。
+- **任务历史**（`HistoryActivity`）：按天分组记录每个任务的成败、产物名与失败原因。
+- 全部任务完成后自动写入「输出文件」与「任务历史」。
+
+### 变更
+
+- **布局动画代码全部重写**（`ui/Motion.kt`）：统一入场 / 弹出 / 交叉淡入 / 按压 / 呼吸 /
+  退场 / 进度 / 页面切换插值器，动画被打断时强制复位可见，避免出现「永远透明的控件」。
+- 五个页面布局全部重写为 `?attr/thXxx` 取色 + `android:tag` 角色标记，
+  不再有任何硬编码颜色；首页新增工具行（扫描 / 扫描文档 / 输出 / 预设 / 主题）与「历史」入口，
+  总览卡由三格扩为四格（新增「总计」）；页面由 4 个扩为 5 个（新增「扫描文档」）。
+- 资源瘦身：删除 16 个无引用的旧版 `bg_*.xml` / `progress_*.xml` / `tile_*.xml`
+  与 4 张无引用的 nodpi 贴图，`res/` 体积降到 596 KB。
+
+### 修复
+
+- `getParcelableArrayListExtra` 在 API 33+ 改用带 `Class` 参数的重载，消除弃用警告。
+- `Motion.breathe` 的匿名 `Runnable` 改为具名内部类 `BreatheTask`，修掉 `this` 引用歧义。
+- `Motion.crossFade` 在传入同一个 View 时不再自相 cancel（原先会让标题永久停在透明态）。
+- `Motion.breathe` 改为记录活动链并在 `stopBreathe` 时显式停止，避免多条呼吸链叠加。
+- `Motion.attachPress` 与 `Motion` 内部的 AnimatorSet 不再争抢同一个 View 的缩放。
+- `ThemeEngine` 的字号缩放改为每次从原始字号重算，切回 1.0 倍主题时字号可还原。
+- `LicensesActivity` 补上 `setTheme(...)` 与 `ThemeEngine.apply(...)`，修复主题化后
+  许可页因骨架主题缺少 `thXxx` 属性而崩溃。
+- `Widget.Tech.Dialog` 的 `backgroundTint` 改用 `?attr/colorSurface`，修复浅色主题下
+  对话框黑底黑字。
+- `ThemeEngine.button()` 增加 `TextView` 分支，工具页底部的普通按钮不再被丢弃样式。
+
+### 体积
+
+- 接入 ML Kit bundled OCR 模型后，APK 体积由约 53.6 MB 增至 **67.6 MB（arm64）** /
+  **104.4 MB（arm32）**，增量主要是 OCR 模型权重与 `libmlkit_google_ocr_pipeline.so`。
+
+---
+
 ## [5.3.0] - 2026-11-29
 
 `versionCode 9`

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ThemeEngine 用：记录文本原始字号，保证主题切换时字号缩放只应用一次 -->
+    <item name="tag_base_size" type="id" />
+    <!-- Motion 用：标记一个 View 是否已经播放过入场动画 -->
+    <item name="tag_entered" type="id" />
+    <!-- Motion 用：标记 View 当前是否处于「按压中」 -->
+    <item name="tag_pressed" type="id" />
+    <!-- Motion 用：记下当前按压用的 ViewPropertyAnimator，保证同一 View 不会叠两套按压缩放 -->
+    <item name="tag_pressed_anim" type="id" />
+    <!-- Chips 用：选中态与下标不再占用 android:tag（那是 ThemeEngine 的角色标记） -->
+    <item name="tag_chip_selected" type="id" />
+    <item name="tag_chip_index" type="id" />
+    <!-- 主题卡片用 -->
+    <item name="tag_theme_id" type="id" />
+    <!-- 扫描结果行用 -->
+    <item name="tag_scan_uri" type="id" />
+    <item name="tag_scan_checked" type="id" />
+    <!-- 输出文件行用 -->
+    <item name="tag_out_uri" type="id" />
+    <!-- 预设行用 -->
+    <item name="tag_preset_id" type="id" />
+</resources>

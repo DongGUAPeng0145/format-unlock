@@ -8,7 +8,9 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.formatunlock.app.ui.AppTheme
 import com.formatunlock.app.ui.Chips
+import com.formatunlock.app.ui.ThemeEngine
 
 /**
  * 开源许可页。
@@ -42,6 +44,11 @@ class LicensesActivity : AppCompatActivity() {
     private val available = ArrayList<Pair<String, String>>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // ⚠️ 必须在 super.onCreate 之前切主题：activity_licenses.xml 的根节点用的是
+        // ?attr/thBg，而 Manifest 里 application 的主题是骨架 Theme.FormatUnlock
+        // （一个 thXxx 属性都没定义），不切就会在 inflate 时抛 InflateException。
+        // 其余 5 个新 Activity 都有这一行，这里是 v6.0 漏掉的。
+        setTheme(AppTheme.current(this).styleRes)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_licenses)
 
@@ -51,6 +58,9 @@ class LicensesActivity : AppCompatActivity() {
         findViewById<View>(R.id.btn_licenses_close).setOnClickListener { finish() }
 
         applyStatusBarInset()
+        // 背景/描边/字体统一由 ThemeEngine 按 tag 递归绘制（其它 Activity 也都调这一行）。
+        // 传整棵树的根，header / doc_container / body_scroll / 关闭按钮全部覆盖到。
+        ThemeEngine.apply(findViewById(R.id.licenses_root))
 
         documents.forEach { (file, label) ->
             if (read(file) != null) available += file to label

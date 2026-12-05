@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.Uri
 
 /**
- * 轻量持久化：输出目录、并发任务数、上次使用的格式等。
+ * 轻量持久化：输出目录、并发任务数、主题、预设、扫描范围等。
  * 全部走 SharedPreferences，不引入额外依赖。
  */
 object Prefs {
@@ -13,6 +13,12 @@ object Prefs {
     private const val K_DIR = "output_dir_uri"
     private const val K_DIR_LABEL = "output_dir_label"
     private const val K_CONCURRENCY = "concurrency"
+    private const val K_THEME = "theme_id"
+    private const val K_SCAN_MIN_SIZE = "scan_min_size_kb"
+    private const val K_SCAN_INCLUDE_CACHE = "scan_include_cache"
+    private const val K_FIRST_RUN = "first_run_done"
+    private const val K_HISTORY = "history_json"
+    private const val K_PRESETS = "presets_json"
 
     private fun sp(c: Context) = c.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
@@ -55,5 +61,51 @@ object Prefs {
 
     fun setConcurrency(context: Context, n: Int) {
         sp(context).edit().putInt(K_CONCURRENCY, n.coerceIn(1, maxConcurrency())).apply()
+    }
+
+    // ------------------------------------------------------------ 主题
+
+    fun theme(context: Context): String? = sp(context).getString(K_THEME, null)
+
+    fun setTheme(context: Context, id: String) {
+        sp(context).edit().putString(K_THEME, id).apply()
+    }
+
+    // ------------------------------------------------------------ 扫描
+
+    /** 扫描时忽略小于这个体积（KB）的文件，0 表示不过滤。 */
+    fun scanMinSizeKb(context: Context): Int = sp(context).getInt(K_SCAN_MIN_SIZE, 16).coerceAtLeast(0)
+
+    fun setScanMinSizeKb(context: Context, kb: Int) {
+        sp(context).edit().putInt(K_SCAN_MIN_SIZE, kb.coerceAtLeast(0)).apply()
+    }
+
+    /** 扫描是否包含 App 自己的缓存目录 / 私有目录。 */
+    fun scanIncludeCache(context: Context): Boolean = sp(context).getBoolean(K_SCAN_INCLUDE_CACHE, false)
+
+    fun setScanIncludeCache(context: Context, on: Boolean) {
+        sp(context).edit().putBoolean(K_SCAN_INCLUDE_CACHE, on).apply()
+    }
+
+    // ------------------------------------------------------------ 首次运行
+
+    fun firstRunDone(context: Context): Boolean = sp(context).getBoolean(K_FIRST_RUN, false)
+
+    fun markFirstRunDone(context: Context) {
+        sp(context).edit().putBoolean(K_FIRST_RUN, true).apply()
+    }
+
+    // ------------------------------------------------------------ 历史 / 预设（原始 JSON 文本）
+
+    fun historyJson(context: Context): String? = sp(context).getString(K_HISTORY, null)
+
+    fun setHistoryJson(context: Context, json: String) {
+        sp(context).edit().putString(K_HISTORY, json).apply()
+    }
+
+    fun presetsJson(context: Context): String? = sp(context).getString(K_PRESETS, null)
+
+    fun setPresetsJson(context: Context, json: String) {
+        sp(context).edit().putString(K_PRESETS, json).apply()
     }
 }

@@ -79,3 +79,10 @@ LICENSES/ffmpeg-kit/（直接从 ffmpeg-kit AAR 的 LICENSES/ 目录原样提取
 7. Kotlin 标准库与 kotlinx.coroutines
    许可: Apache-2.0
    https://github.com/JetBrains/kotlin
+
+8. Google ML Kit 文字识别（text-recognition 16.0.1 + text-recognition-chinese 16.0.1）
+   许可: Apache-2.0
+   https://developers.google.com/ml-kit/vision/text-recognition
+   「扫描文档」功能用其 bundled 离线模型做 OCR；模型权重随 AAR 的
+   assets/mlkit-google-ocr-models/ 打进 APK，运行时不上传图片、不联网。
+   许可文件: LICENSES/Apache-2.0.txt

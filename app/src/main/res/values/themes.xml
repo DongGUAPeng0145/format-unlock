@@ -1,185 +1,415 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  v6.0 —— 四套主题。
+
+  硬性约定（踩过的坑）：
+   1. 骨架主题（Theme.FormatUnlock / Theme.FormatUnlock.Light）**只设窗口级开关**，
+      一个颜色都不给，也**绝不使用 ?attr/thXxx** —— 主题引用自己会触发 aapt2 循环解析。
+   2. 四个具体主题各自用**字面量**补齐全部 thXxx 与 Material3 的 color* 属性。
+   3. 布局里统一用 ?attr/thXxx 取色（Android 标准用法），四套主题共用一份布局。
+   4. 形状（切角 / 圆角 / 描边粗细）与字体**不在 XML 里表达**：
+      布局用 android:tag 标记控件角色，运行时由 ThemeEngine 按当前主题画。
+-->
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <!--
-      Theme.FormatUnlock v3.0 —— 「档案终端」工业风
-      固定暗色，不跟随系统深浅；所有面板靠线条分层，不用阴影。
-    -->
+    <!-- ===================== 骨架（暗） ===================== -->
     <style name="Theme.FormatUnlock" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorOnPrimary">@color/on_accent</item>
-        <item name="colorPrimaryContainer">@color/primary_light</item>
-        <item name="colorOnPrimaryContainer">@color/primary</item>
-        <item name="colorSecondary">@color/accent</item>
-        <item name="colorOnSecondary">@color/on_accent</item>
-        <item name="colorTertiary">@color/tertiary</item>
-        <item name="colorSurface">@color/surface</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorSurfaceVariant">@color/surface_alt</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
-        <item name="colorOutline">@color/divider</item>
-        <item name="colorError">@color/error</item>
-        <item name="android:colorBackground">@color/bg</item>
-        <item name="android:windowBackground">@color/bg</item>
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
-        <item name="android:fontFamily">@font/akn_text</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowActivityTransitions">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.FormatUnlock.Dialog</item>
     </style>
 
-    <!-- ============ 形状：切角 ============ -->
-
-    <style name="Shape.Tech.Cut" parent="">
-        <item name="cornerFamily">cut</item>
-        <item name="cornerSize">0dp</item>
-        <item name="cornerSizeTopLeft">10dp</item>
-        <item name="cornerSizeBottomRight">10dp</item>
+    <!-- ===================== 骨架（亮） ===================== -->
+    <style name="Theme.FormatUnlock.Light" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.FormatUnlock.Dialog</item>
     </style>
 
-    <style name="Shape.Tech.CutSmall" parent="">
-        <item name="cornerFamily">cut</item>
-        <item name="cornerSize">0dp</item>
-        <item name="cornerSizeTopLeft">5dp</item>
-        <item name="cornerSizeBottomRight">5dp</item>
-    </style>
-
-    <style name="Shape.Tech.Dialog" parent="">
-        <item name="cornerFamily">cut</item>
-        <item name="cornerSize">0dp</item>
-        <item name="cornerSizeTopLeft">18dp</item>
-        <item name="cornerSizeBottomRight">18dp</item>
-    </style>
-
-    <!-- ============ 弹窗 ============ -->
-
+    <!-- ===================== 弹窗骨架 ===================== -->
     <style name="ThemeOverlay.FormatUnlock.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorSurface">@color/surface</item>
         <item name="shapeAppearanceOverlay">@style/Shape.Tech.Dialog</item>
         <item name="alertDialogStyle">@style/Widget.Tech.Dialog</item>
     </style>
 
     <style name="Widget.Tech.Dialog" parent="MaterialAlertDialog.Material3">
         <item name="shapeAppearance">@style/Shape.Tech.Dialog</item>
-        <item name="backgroundTint">@color/surface</item>
+        <!--
+          ⚠️ 这里曾经写死 @color/dialog_surface (#151A21)，四个主题都没有覆盖它，
+          结果 Endfield（浅色）下弹窗仍是近黑底，而文字取自浅色主题的
+          colorOnSurface #15201D → 1.05:1，完全不可见。
+          改成 ?attr/colorSurface 后由各主题自己的 colorSurface 决定
+          （Endfield 是 #FFFFFF，Arknights 是深色），文字自动跟着 onSurface 走。
+        -->
+        <item name="backgroundTint">?attr/colorSurface</item>
     </style>
 
-    <!-- ============ 文本 ============ -->
-
-    <!-- 大标题：窄体大字，字距拉开，全大写感（中文不受影响） -->
-    <style name="Text.Title" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:fontFamily">@font/akn_display</item>
-        <item name="android:textSize">24sp</item>
-        <item name="android:letterSpacing">0.03</item>
-        <item name="android:textColor">@color/text_primary</item>
+    <style name="Shape.Tech.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">14dp</item>
     </style>
 
-    <style name="Text.Sub" parent="TextAppearance.Material3.BodySmall">
+    <!-- 弹窗底色兜底值：Widget.Tech.Dialog 已改用 ?attr/colorSurface，这里不再被
+         任何 style 引用（保留仅为防止旧引用在 aapt2 里报未定义）。 -->
+    <color name="dialog_surface">#151A21</color>
+
+    <!-- ============================================================
+         主题 1 —— 明日方舟：琥珀工业（默认）
+         近黑石墨底 + 唯一琥珀强调 + 切角面板 + 发丝线分层
+         ============================================================ -->
+    <style name="Theme.FormatUnlock.Arknights" parent="Theme.FormatUnlock">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
         <item name="android:fontFamily">@font/akn_text</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:lineSpacingExtra">3dp</item>
+
+        <item name="android:windowBackground">#0B0E13</item>
+        <item name="android:colorBackground">#0B0E13</item>
+        <item name="android:textColorPrimary">#E8EEF5</item>
+        <item name="android:textColorSecondary">#8A95A4</item>
+        <item name="colorPrimary">#FFB92E</item>
+        <item name="colorOnPrimary">#0B0E12</item>
+        <item name="colorPrimaryContainer">#2B2317</item>
+        <item name="colorOnPrimaryContainer">#FFB92E</item>
+        <item name="colorSecondary">#4FC3D9</item>
+        <item name="colorOnSecondary">#0B0E12</item>
+        <item name="colorSurface">#151A21</item>
+        <item name="colorOnSurface">#E8EEF5</item>
+        <item name="colorSurfaceVariant">#131820</item>
+        <item name="colorOnSurfaceVariant">#8A95A4</item>
+        <item name="colorOutline">#3A4555</item>
+        <item name="colorError">#FF6161</item>
+
+        <item name="thBg">#0B0E13</item>
+        <item name="thBgDeep">#06080B</item>
+        <item name="thSurface">#151A21</item>
+        <item name="thPanel">#131820</item>
+        <item name="thPanelDeep">#0C1016</item>
+        <item name="thPanelRow">#171D25</item>
+        <item name="thHeaderStart">#161C25</item>
+        <item name="thHeaderMid">#0E131A</item>
+        <item name="thHeaderEnd">#0A0D12</item>
+
+        <item name="thLine">#3A4555</item>
+        <item name="thLineDim">#212A35</item>
+        <item name="thDivider">#262F3A</item>
+
+        <item name="thText">#E8EEF5</item>
+        <item name="thTextDim">#8A95A4</item>
+        <!-- 原 #5C6675 在 thPanel(#131820) 上只有 3.06:1；#7C8898 → bg 5.37 / panel 4.95 -->
+        <item name="thTextMute">#7C8898</item>
+        <item name="thOnHero">#E8EEF5</item>
+        <item name="thOnHeroDim">#8A95A4</item>
+
+        <item name="thPrimary">#FFB92E</item>
+        <item name="thPrimaryDark">#C88A0F</item>
+        <item name="thPrimarySoft">#2B2317</item>
+        <item name="thOnPrimary">#0B0E12</item>
+        <item name="thAccent">#4FC3D9</item>
+        <item name="thAccentSoft">#12303A</item>
+
+        <item name="thSuccess">#56C98A</item>
+        <item name="thError">#FF6161</item>
+        <item name="thWarning">#FFB92E</item>
+        <item name="thRunningBg">#26FFB92E</item>
+        <item name="thSuccessBg">#1F56C98A</item>
+        <item name="thErrorBg">#1FFF6161</item>
+
+        <item name="thChipBg">#1A212B</item>
+        <item name="thChipStroke">#313B49</item>
+        <item name="thChipText">#8A95A4</item>
+        <item name="thChipTextOn">#0B0E12</item>
+
+        <item name="thTrack">#1A212B</item>
+        <item name="thScrim">#CC000000</item>
+        <item name="thRipple">#33E6ECF3</item>
+        <item name="thRippleOnPrimary">#40000000</item>
+
+        <item name="thStroke">1dp</item>
+        <item name="thRadius">0dp</item>
+        <item name="thCut">10dp</item>
+        <item name="thRadiusSmall">0dp</item>
+        <item name="thCutSmall">5dp</item>
+        <item name="thChipRadius">3dp</item>
+        <item name="thChipCut">0dp</item>
+        <item name="thFontScale">1.0</item>
+        <item name="thTitleItalic">false</item>
+        <item name="thTitleBold">true</item>
+
+        <item name="thFontDisplay">@font/akn_display</item>
+        <item name="thFontText">@font/akn_text</item>
+        <item name="thFontMono">@font/akn_mono_bold</item>
     </style>
 
-    <!-- 区块标题：小号窄体 + 大字距，方舟特有的「标签」感 -->
-    <style name="Text.Label" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:fontFamily">@font/akn_mono_bold</item>
-        <item name="android:textSize">9.5sp</item>
-        <item name="android:letterSpacing">0.18</item>
-        <item name="android:textColor">@color/text_mute</item>
-    </style>
-
-    <style name="Text.Section" parent="TextAppearance.Material3.TitleSmall">
-        <item name="android:fontFamily">@font/akn_display</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:letterSpacing">0.06</item>
-        <item name="android:textColor">@color/text_primary</item>
-    </style>
-
-    <style name="Text.Body" parent="TextAppearance.Material3.BodySmall">
+    <!-- ============================================================
+         主题 2 —— 明日方舟：终末地 · 武陵
+         墨玉白底 + 青玉主色 + 橙陶点缀；干净、大留白、圆角克制
+         ============================================================ -->
+    <style name="Theme.FormatUnlock.Endfield" parent="Theme.FormatUnlock.Light">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
         <item name="android:fontFamily">@font/akn_text</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:lineSpacingExtra">3dp</item>
+
+        <item name="android:windowBackground">#EDF1EF</item>
+        <item name="android:colorBackground">#EDF1EF</item>
+        <item name="android:textColorPrimary">#15201D</item>
+        <item name="android:textColorSecondary">#5C6B67</item>
+        <item name="colorPrimary">#0A7563</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#E2F4F0</item>
+        <item name="colorOnPrimaryContainer">#07594C</item>
+        <item name="colorSecondary">#D9772B</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#15201D</item>
+        <item name="colorSurfaceVariant">#F5F8F7</item>
+        <item name="colorOnSurfaceVariant">#5C6B67</item>
+        <item name="colorOutline">#B9C7C2</item>
+        <item name="colorError">#D93838</item>
+
+        <item name="thBg">#EDF1EF</item>
+        <item name="thBgDeep">#DFE6E3</item>
+        <item name="thSurface">#FFFFFF</item>
+        <item name="thPanel">#FFFFFF</item>
+        <item name="thPanelDeep">#F5F8F7</item>
+        <item name="thPanelRow">#F7FAF9</item>
+        <item name="thHeaderStart">#FFFFFF</item>
+        <item name="thHeaderMid">#F3F7F5</item>
+        <item name="thHeaderEnd">#E6EDE9</item>
+
+        <item name="thLine">#9DB0AA</item>
+        <item name="thLineDim">#C2D0CB</item>
+        <item name="thDivider">#C2D0CB</item>
+
+        <item name="thText">#15201D</item>
+        <item name="thTextDim">#5C6B67</item>
+        <!-- 浅色主题下三档文字必须拉开且都过 4.5:1：
+             原 #8C9A96 在 thBg(#EDF1EF) 上只有 2.57:1，hint / caption 会糊进纸里。
+             压到 #566460：bg 5.44 / panel 6.20，仍明显浅于 thTextDim(#5C6B67 4.91/5.59) 之外的一档灰。 -->
+        <item name="thTextMute">#566460</item>
+        <item name="thOnHero">#15201D</item>
+        <item name="thOnHeroDim">#5C6B67</item>
+
+        <!-- 主色压暗一档：原 #0F9E85 上白字只有 3.36:1（按钮 / 选中胶囊 / 页签指示都靠它）。
+             #0A7563 上白字 5.62:1，与白底也仍有 5.62:1 的区分度。 -->
+        <item name="thPrimary">#0A7563</item>
+        <item name="thPrimaryDark">#07594C</item>
+        <item name="thPrimarySoft">#E2F4F0</item>
+        <item name="thOnPrimary">#FFFFFF</item>
+        <item name="thAccent">#A8541A</item>
+        <item name="thAccentSoft">#FBEDE1</item>
+
+        <!-- 语义色在浅底上也必须过 4.5:1：
+             原 thSuccess #1F9D55 在 thBg 上 3.07:1、thWarning/thAccent #D9772B 2.78:1、
+             thError #D93838 4.03:1 —— 状态数字与提示文字会读不清。 -->
+        <item name="thSuccess">#15803D</item>
+        <item name="thError">#C22727</item>
+        <item name="thWarning">#A8541A</item>
+        <item name="thRunningBg">#1F0A7563</item>
+        <item name="thSuccessBg">#1F15803D</item>
+        <item name="thErrorBg">#1FC22727</item>
+
+        <item name="thChipBg">#F2F6F5</item>
+        <item name="thChipStroke">#C3D0CB</item>
+        <item name="thChipText">#5C6B67</item>
+        <item name="thChipTextOn">#FFFFFF</item>
+
+        <item name="thTrack">#DDE6E3</item>
+        <item name="thScrim">#99000000</item>
+        <item name="thRipple">#1F0A7563</item>
+        <item name="thRippleOnPrimary">#33FFFFFF</item>
+
+        <item name="thStroke">1dp</item>
+        <item name="thRadius">6dp</item>
+        <item name="thCut">0dp</item>
+        <item name="thRadiusSmall">4dp</item>
+        <item name="thCutSmall">0dp</item>
+        <item name="thChipRadius">4dp</item>
+        <item name="thChipCut">0dp</item>
+        <item name="thFontScale">1.0</item>
+        <item name="thTitleItalic">false</item>
+        <item name="thTitleBold">true</item>
+
+        <item name="thFontDisplay">@font/akn_display</item>
+        <item name="thFontText">@font/akn_text</item>
+        <item name="thFontMono">@font/akn_mono_bold</item>
     </style>
 
-    <!-- 数值：等宽感窄体，用于统计/百分比/线程数 -->
-    <style name="Text.Num" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">@font/akn_mono_bold</item>
-        <item name="android:textSize">17sp</item>
-        <item name="android:letterSpacing">0.04</item>
-        <item name="android:textColor">@color/text_primary</item>
+    <!-- ============================================================
+         主题 3 —— 绝区零：荧光街头
+         纯黑底 + 粗描边 + 大圆角 + 荧光黄主色 + 品红点缀 + 斜体粗标题
+         ============================================================ -->
+    <style name="Theme.FormatUnlock.Zenless" parent="Theme.FormatUnlock">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <item name="android:fontFamily">@font/akn_text</item>
+
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:textColorSecondary">#B0B0B0</item>
+        <item name="colorPrimary">#D8F400</item>
+        <item name="colorOnPrimary">#0A0A0A</item>
+        <item name="colorPrimaryContainer">#262B0A</item>
+        <item name="colorOnPrimaryContainer">#D8F400</item>
+        <item name="colorSecondary">#FF3D8B</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSurface">#141414</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="colorSurfaceVariant">#1B1B1B</item>
+        <item name="colorOnSurfaceVariant">#B0B0B0</item>
+        <item name="colorOutline">#4A4A4A</item>
+        <item name="colorError">#FF4D4D</item>
+
+        <item name="thBg">#000000</item>
+        <item name="thBgDeep">#000000</item>
+        <item name="thSurface">#141414</item>
+        <item name="thPanel">#1B1B1B</item>
+        <item name="thPanelDeep">#0D0D0D</item>
+        <item name="thPanelRow">#222222</item>
+        <item name="thHeaderStart">#1F1F1F</item>
+        <item name="thHeaderMid">#101010</item>
+        <item name="thHeaderEnd">#000000</item>
+
+        <item name="thLine">#4A4A4A</item>
+        <item name="thLineDim">#2B2B2B</item>
+        <item name="thDivider">#303030</item>
+
+        <item name="thText">#FFFFFF</item>
+        <item name="thTextDim">#B0B0B0</item>
+        <!-- 原 #777777 在 thPanel(#1B1B1B) 上只有 3.85:1；#8A8A8A → bg 6.08 / panel 4.99 -->
+        <item name="thTextMute">#8A8A8A</item>
+        <item name="thOnHero">#FFFFFF</item>
+        <item name="thOnHeroDim">#B0B0B0</item>
+
+        <item name="thPrimary">#D8F400</item>
+        <item name="thPrimaryDark">#A6BD00</item>
+        <item name="thPrimarySoft">#262B0A</item>
+        <item name="thOnPrimary">#0A0A0A</item>
+        <item name="thAccent">#FF3D8B</item>
+        <item name="thAccentSoft">#33121F</item>
+
+        <item name="thSuccess">#2FE6A0</item>
+        <item name="thError">#FF4D4D</item>
+        <item name="thWarning">#FFB300</item>
+        <item name="thRunningBg">#33D8F400</item>
+        <item name="thSuccessBg">#262FE6A0</item>
+        <item name="thErrorBg">#26FF4D4D</item>
+
+        <item name="thChipBg">#1F1F1F</item>
+        <item name="thChipStroke">#4A4A4A</item>
+        <item name="thChipText">#C8C8C8</item>
+        <item name="thChipTextOn">#0A0A0A</item>
+
+        <item name="thTrack">#2B2B2B</item>
+        <item name="thScrim">#E6000000</item>
+        <item name="thRipple">#40D8F400</item>
+        <item name="thRippleOnPrimary">#40000000</item>
+
+        <item name="thStroke">2dp</item>
+        <item name="thRadius">14dp</item>
+        <item name="thCut">0dp</item>
+        <item name="thRadiusSmall">10dp</item>
+        <item name="thCutSmall">0dp</item>
+        <item name="thChipRadius">16dp</item>
+        <item name="thChipCut">0dp</item>
+        <item name="thFontScale">1.08</item>
+        <item name="thTitleItalic">true</item>
+        <item name="thTitleBold">true</item>
+
+        <item name="thFontDisplay">@font/akn_display</item>
+        <item name="thFontText">@font/akn_text</item>
+        <item name="thFontMono">@font/akn_mono_bold</item>
     </style>
 
-    <!-- ============ 按钮 ============ -->
+    <!-- ============================================================
+         主题 4 —— 崩坏：星穹铁道：深空鎏金
+         深靛蓝底 + 鎏金主色 + 天青点缀；大圆角、细描边、弱化粗体
+         ============================================================ -->
+    <style name="Theme.FormatUnlock.StarRail" parent="Theme.FormatUnlock">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <item name="android:fontFamily">@font/akn_text</item>
 
-    <!-- 主按钮：琥珀实底 + 近黑字，切角 -->
-    <style name="Btn.Primary" parent="Widget.Material3.Button">
-        <item name="android:fontFamily">@font/akn_display</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:letterSpacing">0.07</item>
-        <item name="android:textColor">@color/on_accent</item>
-        <item name="backgroundTint">@color/primary</item>
-        <item name="rippleColor">@color/ripple_on_primary</item>
-        <item name="android:minHeight">50dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="shapeAppearanceOverlay">@style/Shape.Tech.Cut</item>
-        <item name="elevation">0dp</item>
-        <item name="android:stateListAnimator">@null</item>
-    </style>
+        <item name="android:windowBackground">#0A0E1E</item>
+        <item name="android:colorBackground">#0A0E1E</item>
+        <item name="android:textColorPrimary">#EAF0FF</item>
+        <item name="android:textColorSecondary">#93A1CC</item>
+        <item name="colorPrimary">#F2C56B</item>
+        <item name="colorOnPrimary">#141005</item>
+        <item name="colorPrimaryContainer">#2A2418</item>
+        <item name="colorOnPrimaryContainer">#F2C56B</item>
+        <item name="colorSecondary">#63C6F5</item>
+        <item name="colorOnSecondary">#06202B</item>
+        <item name="colorSurface">#151B33</item>
+        <item name="colorOnSurface">#EAF0FF</item>
+        <item name="colorSurfaceVariant">#141A31</item>
+        <item name="colorOnSurfaceVariant">#93A1CC</item>
+        <item name="colorOutline">#39467A</item>
+        <item name="colorError">#FF6F7D</item>
 
-    <!-- 次按钮：透明底 + 发丝边 -->
-    <style name="Btn.Ghost" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:fontFamily">@font/akn_display</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:letterSpacing">0.06</item>
-        <item name="android:textColor">@color/text_primary</item>
-        <item name="backgroundTint">@color/surface</item>
-        <item name="strokeColor">@color/hud_line</item>
-        <item name="strokeWidth">1dp</item>
-        <item name="rippleColor">@color/ripple</item>
-        <item name="android:minHeight">44dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">14dp</item>
-        <item name="shapeAppearanceOverlay">@style/Shape.Tech.CutSmall</item>
-        <item name="elevation">0dp</item>
-    </style>
+        <item name="thBg">#0A0E1E</item>
+        <item name="thBgDeep">#060916</item>
+        <item name="thSurface">#151B33</item>
+        <item name="thPanel">#141A31</item>
+        <item name="thPanelDeep">#0C1124</item>
+        <item name="thPanelRow">#1A2140</item>
+        <item name="thHeaderStart">#1B2450</item>
+        <item name="thHeaderMid">#121836</item>
+        <item name="thHeaderEnd">#0A0E1E</item>
 
-    <!-- 危险 / 强调次按钮 -->
-    <style name="Btn.GhostAmber" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:fontFamily">@font/akn_display</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:letterSpacing">0.06</item>
-        <item name="android:textColor">@color/primary</item>
-        <item name="backgroundTint">@color/primary_light</item>
-        <item name="strokeColor">@color/primary</item>
-        <item name="strokeWidth">1dp</item>
-        <item name="rippleColor">@color/nav_ripple</item>
-        <item name="android:minHeight">44dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="shapeAppearanceOverlay">@style/Shape.Tech.CutSmall</item>
-        <item name="elevation">0dp</item>
-    </style>
+        <item name="thLine">#39467A</item>
+        <item name="thLineDim">#222B52</item>
+        <item name="thDivider">#263058</item>
 
-    <!-- ============ 进度 ============ -->
+        <item name="thText">#EAF0FF</item>
+        <item name="thTextDim">#93A1CC</item>
+        <!-- 原 #63709C 在 thPanel(#141A31) 上只有 3.54:1；#7B8AB8 → bg 5.64 / panel 5.05 -->
+        <item name="thTextMute">#7B8AB8</item>
+        <item name="thOnHero">#EAF0FF</item>
+        <item name="thOnHeroDim">#93A1CC</item>
 
-    <style name="Widget.Tech.Progress" parent="Widget.AppCompat.ProgressBar.Horizontal">
-        <item name="android:progressDrawable">@drawable/progress_tech</item>
-        <item name="android:maxHeight">2.5dp</item>
-        <item name="android:minHeight">2.5dp</item>
+        <item name="thPrimary">#F2C56B</item>
+        <item name="thPrimaryDark">#C99A3C</item>
+        <item name="thPrimarySoft">#2A2418</item>
+        <item name="thOnPrimary">#141005</item>
+        <item name="thAccent">#63C6F5</item>
+        <item name="thAccentSoft">#10283A</item>
+
+        <item name="thSuccess">#63D9A6</item>
+        <item name="thError">#FF6F7D</item>
+        <item name="thWarning">#F2C56B</item>
+        <item name="thRunningBg">#26F2C56B</item>
+        <item name="thSuccessBg">#1F63D9A6</item>
+        <item name="thErrorBg">#1FFF6F7D</item>
+
+        <item name="thChipBg">#1B2342</item>
+        <item name="thChipStroke">#39467A</item>
+        <item name="thChipText">#93A1CC</item>
+        <item name="thChipTextOn">#141005</item>
+
+        <item name="thTrack">#1B2342</item>
+        <item name="thScrim">#CC000000</item>
+        <item name="thRipple">#33F2C56B</item>
+        <item name="thRippleOnPrimary">#40000000</item>
+
+        <item name="thStroke">1dp</item>
+        <item name="thRadius">18dp</item>
+        <item name="thCut">0dp</item>
+        <item name="thRadiusSmall">12dp</item>
+        <item name="thCutSmall">0dp</item>
+        <item name="thChipRadius">18dp</item>
+        <item name="thChipCut">0dp</item>
+        <item name="thFontScale">1.0</item>
+        <item name="thTitleItalic">false</item>
+        <item name="thTitleBold">false</item>
+
+        <item name="thFontDisplay">@font/akn_display</item>
+        <item name="thFontText">@font/akn_text</item>
+        <item name="thFontMono">@font/akn_mono_bold</item>
     </style>
 
 </resources>

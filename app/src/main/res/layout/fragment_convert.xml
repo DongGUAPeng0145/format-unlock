@@ -1,16 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  转换页 v5.0 —— 全部使用标准控件，可滚动卡片堆叠。
+  转换页 v6.0（图片 / 音频 / 视频共用）。
 
-  id 与既有 Kotlin 完全一致：btn_pick / format_container / option_container /
-  tv_action_title / tv_action_summary / empty_state / queue_header / tv_queue_count /
-  task_container / action_row / btn_start / btn_cancel / btn_clear
+  约定同 activity_main.xml：
+   1. 颜色一律 ?attr/thXxx，绝不写 @color/xxx；
+   2. 形状 / 字体用 android:tag 标角色，运行时由 ThemeEngine.apply() 统一绘制；
+   3. 只用标准控件，不写任何动画。
+
+  结构：输出格式卡 → 参数卡 → 选择文件按钮 → 任务队列卡。
 -->
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg">
+    android:background="?attr/thBg">
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scroll"
@@ -19,7 +23,7 @@
         android:clipToPadding="false"
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
-        android:paddingBottom="18dp"
+        android:paddingBottom="20dp"
         android:scrollbars="none">
 
         <LinearLayout
@@ -30,16 +34,16 @@
 
             <!-- ============ 输出格式卡 ============ -->
             <LinearLayout
+                android:id="@+id/card_format"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_panel"
                 android:orientation="vertical"
                 android:paddingStart="14dp"
                 android:paddingTop="12dp"
                 android:paddingEnd="14dp"
-                android:paddingBottom="14dp">
+                android:paddingBottom="14dp"
+                android:tag="panel">
 
-                <!-- 卡头：图标 + 标题 + 摘要 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -49,15 +53,15 @@
                     <FrameLayout
                         android:layout_width="38dp"
                         android:layout_height="38dp"
-                        android:background="@drawable/bg_icon_box">
+                        android:tag="icon_box">
 
                         <ImageView
                             android:layout_width="19dp"
                             android:layout_height="19dp"
                             android:layout_gravity="center"
-                            android:contentDescription="@string/hud_section_action"
+                            android:contentDescription="@string/output_format"
                             android:src="@drawable/ic_swap"
-                            app:tint="@color/primary" />
+                            android:tag="icon_primary" />
                     </FrameLayout>
 
                     <LinearLayout
@@ -69,34 +73,39 @@
 
                         <TextView
                             android:id="@+id/tv_action_title"
-                            style="@style/Text.Section"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
-                            android:maxLines="1" />
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:textSize="14sp"
+                            android:tag="section" />
 
                         <TextView
                             android:id="@+id/tv_action_summary"
-                            style="@style/Text.Body"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
                             android:ellipsize="end"
-                            android:maxLines="1" />
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:textSize="12sp"
+                            android:tag="body" />
                     </LinearLayout>
 
                     <TextView
                         android:id="@+id/tv_action_badge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_badge"
+                        android:layout_marginStart="8dp"
+                        android:includeFontPadding="false"
                         android:paddingStart="8dp"
                         android:paddingTop="3dp"
                         android:paddingEnd="8dp"
                         android:paddingBottom="3dp"
                         android:text="@string/hud_online"
-                        android:textColor="@color/primary"
-                        android:textSize="11sp" />
+                        android:textSize="10sp"
+                        android:tag="badge" />
                 </LinearLayout>
 
                 <View
@@ -104,13 +113,15 @@
                     android:layout_height="1dp"
                     android:layout_marginTop="12dp"
                     android:layout_marginBottom="12dp"
-                    android:background="@color/hud_line_dim" />
+                    android:tag="bar_line_dim" />
 
                 <TextView
-                    style="@style/Text.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/hud_section_output" />
+                    android:includeFontPadding="false"
+                    android:text="@string/hud_section_output"
+                    android:textSize="10sp"
+                    android:tag="label" />
 
                 <HorizontalScrollView
                     android:id="@+id/format_scroll"
@@ -129,21 +140,24 @@
 
             <!-- ============ 参数卡 ============ -->
             <LinearLayout
+                android:id="@+id/card_option"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/bg_panel"
                 android:orientation="vertical"
                 android:paddingStart="14dp"
                 android:paddingTop="12dp"
                 android:paddingEnd="14dp"
-                android:paddingBottom="14dp">
+                android:paddingBottom="14dp"
+                android:tag="panel">
 
                 <TextView
-                    style="@style/Text.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/hud_section_option" />
+                    android:includeFontPadding="false"
+                    android:text="@string/hud_section_option"
+                    android:textSize="10sp"
+                    android:tag="label" />
 
                 <HorizontalScrollView
                     android:id="@+id/option_scroll"
@@ -163,27 +177,29 @@
             <!-- ============ 选择文件 ============ -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_pick"
-                style="@style/Btn.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:minHeight="50dp"
                 android:text="@string/pick_files"
+                android:textSize="14sp"
                 app:icon="@drawable/ic_add"
                 app:iconGravity="textStart"
                 app:iconPadding="8dp"
-                app:iconTint="@color/on_accent" />
+                android:tag="btn_primary" />
 
             <!-- ============ 任务队列卡 ============ -->
             <LinearLayout
+                android:id="@+id/card_queue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/bg_panel_deep"
                 android:orientation="vertical"
                 android:paddingStart="12dp"
                 android:paddingTop="12dp"
                 android:paddingEnd="12dp"
-                android:paddingBottom="12dp">
+                android:paddingBottom="13dp"
+                android:tag="panel_deep">
 
                 <LinearLayout
                     android:id="@+id/queue_header"
@@ -196,22 +212,25 @@
                     <View
                         android:layout_width="3dp"
                         android:layout_height="12dp"
-                        android:background="@color/primary" />
+                        android:layout_marginEnd="7dp"
+                        android:tag="bar_primary" />
 
                     <TextView
-                        style="@style/Text.Label"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="7dp"
                         android:layout_weight="1"
-                        android:text="@string/hud_section_queue" />
+                        android:includeFontPadding="false"
+                        android:text="@string/hud_section_queue"
+                        android:textSize="10sp"
+                        android:tag="label" />
 
                     <TextView
                         android:id="@+id/tv_queue_count"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/primary"
-                        android:textSize="12sp" />
+                        android:includeFontPadding="false"
+                        android:textSize="11sp"
+                        android:tag="text_primary" />
                 </LinearLayout>
 
                 <!-- 空态 -->
@@ -219,34 +238,37 @@
                     android:id="@+id/empty_state"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
                     android:orientation="vertical"
-                    android:paddingTop="22dp"
-                    android:paddingBottom="22dp">
+                    android:paddingTop="24dp"
+                    android:paddingBottom="24dp">
 
                     <ImageView
                         android:layout_width="34dp"
                         android:layout_height="34dp"
-                        android:alpha="0.6"
+                        android:alpha="0.55"
                         android:contentDescription="@string/no_files"
                         android:src="@drawable/ic_folder_open"
-                        app:tint="@color/text_secondary" />
+                        android:tag="icon_mute" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
+                        android:includeFontPadding="false"
                         android:text="@string/hud_empty_title"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp" />
+                        android:textSize="14sp"
+                        android:tag="text_dim" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="5dp"
+                        android:includeFontPadding="false"
                         android:text="@string/hud_empty_hint"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        android:tag="text_mute" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -266,41 +288,44 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_start"
-                        style="@style/Btn.Primary"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:minHeight="48dp"
                         android:text="@string/start"
+                        android:textSize="14sp"
                         app:icon="@drawable/ic_play"
                         app:iconGravity="textStart"
                         app:iconPadding="6dp"
-                        app:iconTint="@color/on_accent" />
+                        android:tag="btn_primary" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_cancel"
-                        style="@style/Btn.Ghost"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
+                        android:minHeight="48dp"
                         android:text="@string/cancel_all"
+                        android:textSize="13sp"
                         android:visibility="gone"
                         app:icon="@drawable/ic_close"
                         app:iconGravity="textStart"
                         app:iconPadding="6dp"
-                        app:iconTint="@color/error" />
+                        android:tag="btn_ghost" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_clear"
-                        style="@style/Btn.Ghost"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
+                        android:minHeight="48dp"
                         android:text="@string/clear"
+                        android:textSize="13sp"
                         android:visibility="gone"
                         app:icon="@drawable/ic_delete"
                         app:iconGravity="textStart"
                         app:iconPadding="6dp"
-                        app:iconTint="@color/text_secondary" />
+                        android:tag="btn_ghost" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

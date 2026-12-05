@@ -113,6 +113,16 @@ object ImageConverter {
         override fun close() = inner.close()
     }
 
+    /**
+     * 带下采样的解码：长边 <= [MAX_SIDE] 且像素数 <= [MAX_PIXELS]。
+     *
+     * 对外暴露给 OCR 复用——文字识别同样要把大图降下来再喂给模型，
+     * 否则长截图 / 高像素照片会直接把进程打爆。
+     */
+    internal fun decodeScaled(
+        context: Context, uri: Uri, onProgress: ((Int, String) -> Unit)? = null
+    ): Bitmap = decode(context, uri, onProgress)
+
     private fun decode(
         context: Context, uri: Uri, onProgress: ((Int, String) -> Unit)?
     ): Bitmap {

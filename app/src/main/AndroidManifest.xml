@@ -12,6 +12,18 @@
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
 
+    <!--
+      v6.0 文件扫描：读 MediaStore 必须声明。
+      旧清单只有上面两条且全工程没有任何 requestPermissions，导致
+      API 33+ 只能查到本应用自己产出的媒体、API 29-32 一条都查不到 —— 扫描页基本是空列表。
+      API 33+ 用细分媒体权限，32 及以下继续用 READ_EXTERNAL_STORAGE。
+    -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <!-- API 34+ 需要用户单独授权「部分照片/视频访问」，声明后系统才允许发起选择器 -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+
     <!-- 打开输出目录用的文件管理器查询 -->
     <queries>
         <intent>
@@ -52,6 +64,41 @@
             android:name=".LicensesActivity"
             android:exported="false"
             android:label="@string/licenses_title"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- v6.0：四套主题切换 -->
+        <activity
+            android:name=".ThemeActivity"
+            android:exported="false"
+            android:label="@string/theme_title"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- v6.0：文件扫描（只读 MediaStore，需要 READ_MEDIA_* / READ_EXTERNAL_STORAGE） -->
+        <activity
+            android:name=".ScanActivity"
+            android:exported="false"
+            android:label="@string/scan_title"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- v6.0：输出文件管理（打开 / 分享 / 重命名 / 删除） -->
+        <activity
+            android:name=".OutputsActivity"
+            android:exported="false"
+            android:label="@string/outputs_title"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- v6.0：转换预设 -->
+        <activity
+            android:name=".PresetsActivity"
+            android:exported="false"
+            android:label="@string/presets_title"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- v6.0：任务历史 -->
+        <activity
+            android:name=".HistoryActivity"
+            android:exported="false"
+            android:label="@string/history_title"
             android:parentActivityName=".MainActivity" />
     </application>
 </manifest>

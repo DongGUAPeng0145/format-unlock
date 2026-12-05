@@ -24,10 +24,11 @@ object TaskHub {
     const val GROUP_IMAGE = "image"
     const val GROUP_AUDIO = "audio"
     const val GROUP_VIDEO = "video"
+    const val GROUP_OCR = "ocr"
 
     enum class State { WAITING, RUNNING, OK, ERROR, CANCELED }
 
-    enum class Kind { UNLOCK, IMAGE, AUDIO, VIDEO }
+    enum class Kind { UNLOCK, IMAGE, AUDIO, VIDEO, OCR }
 
     /** 任务内可轮询的取消信号（不依赖 Thread.interrupted，避免吃掉标志位）。 */
     class AbortSignal {
@@ -43,7 +44,8 @@ object TaskHub {
         val ok: Boolean,
         val message: String = "",
         val detail: String = "",
-        val outName: String = ""
+        val outName: String = "",
+        val outUri: android.net.Uri? = null
     )
 
     class Task(
@@ -58,6 +60,8 @@ object TaskHub {
         @Volatile var message: String = ""
         @Volatile var detail: String = ""
         @Volatile var outName: String = ""
+        /** 成功产出的最终 Uri（拿不到时为 null），供输出管理页登记。 */
+        @Volatile var outUri: android.net.Uri? = null
         @Volatile internal var dispatched: Boolean = false
         val signal = AbortSignal()
 
@@ -78,6 +82,16 @@ object TaskHub {
     @Volatile private var pool: ThreadPoolExecutor? = null
     @Volatile private var poolSize = 0
     private val threadSeq = AtomicInteger(1)
+
+    /** 任务落到终态时回调（写输出登记 / 历史），由 Application 启动时注入。 */
+    @Volatile private var onFinished: ((Task) -> Unit)? = null
+
+    fun setFinishedHook(hook: (Task) -> Unit) { onFinished = hook }
+
+    private fun fireFinished(task: Task) {
+        val h = onFinished ?: return
+        runCatching { h(task) }
+    }
 
     fun init(context: Context) = ensurePool(Prefs.concurrency(context))
 
@@ -188,6 +202,7 @@ object TaskHub {
                     task.state = State.OK
                     task.progress = 100
                     task.outName = outcome.outName
+                    task.outUri = outcome.outUri
                     if (outcome.message.isNotEmpty()) task.message = outcome.message
                 }
                 else -> {
@@ -210,6 +225,7 @@ object TaskHub {
             }
         } finally {
             cancelHooks.remove(task.id)
+            if (task.isFinished) fireFinished(task)
             notifyTask(task)
             notifyQueue(task.group)
         }

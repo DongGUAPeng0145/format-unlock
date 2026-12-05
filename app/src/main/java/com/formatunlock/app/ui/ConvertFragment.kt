@@ -149,9 +149,9 @@ class ConvertFragment : BaseTaskFragment(R.layout.fragment_convert) {
                 TaskHub.progress(task, pct.coerceIn(1, 97), msg)
             }
             signal.throwIfAborted()
-            sink.commit()
+            val out = sink.commit()
             TaskHub.progress(task, 100, appCtx.getString(R.string.done))
-            return TaskHub.Outcome(true, outName = outName)
+            return TaskHub.Outcome(true, outName = sink.displayName, outUri = out)
         } catch (e: Throwable) {
             sink.abort()
             throw e
@@ -183,9 +183,9 @@ class ConvertFragment : BaseTaskFragment(R.layout.fragment_convert) {
                 }
             )
             signal.throwIfAborted()
-            sink.commit()
+            val out = sink.commit()
             TaskHub.progress(task, 100, appCtx.getString(R.string.done))
-            return TaskHub.Outcome(true, outName = outName)
+            return TaskHub.Outcome(true, outName = sink.displayName, outUri = out)
         } catch (e: Throwable) {
             sink.abort()
             throw e
@@ -197,6 +197,25 @@ class ConvertFragment : BaseTaskFragment(R.layout.fragment_convert) {
         1 -> 85
         2 -> 70
         else -> 50
+    }
+
+    // ------------------------------------------------------------------ 预设
+
+    /** 当前选中的目标格式下标（预设页「保存」时读取）。 */
+    fun currentFormatIndex(): Int = formatIndex
+
+    /** 当前选中的参数下标。 */
+    fun currentOptionIndex(): Int = optionIndex
+
+    /** 套用一份预设：把两个胶囊行的选中态直接换掉。 */
+    fun applySelection(formatIdx: Int, optionIdx: Int) {
+        val fi = formatIdx.coerceIn(0, formats.lastIndex.coerceAtLeast(0))
+        val oi = optionIdx.coerceIn(0, options.lastIndex.coerceAtLeast(0))
+        formatIndex = fi
+        optionIndex = oi
+        formatContainer?.let { Chips.selectRow(it, fi) }
+        optionContainer?.let { Chips.selectRow(it, oi) }
+        updateSummary()
     }
 
     companion object {

@@ -55,15 +55,16 @@ class UnlockFragment : BaseTaskFragment(R.layout.fragment_unlock) {
 
                     val mime = mimeOf(result.ext)
                     val sink = OutputSink.open(appCtx, result.outName, mime, Prefs.outputDir(appCtx))
+                    val out: android.net.Uri?
                     try {
                         tmp.inputStream().use { it.copyTo(sink.stream, 128 * 1024) }
-                        sink.commit()
+                        out = sink.commit()
                     } catch (e: Throwable) {
                         sink.abort()
                         throw e
                     }
                     TaskHub.progress(task, 100, appCtx.getString(R.string.unlocked))
-                    TaskHub.Outcome(true, outName = result.outName)
+                    TaskHub.Outcome(true, outName = sink.displayName, outUri = out)
                 }
             } finally {
                 runCatching { tmp.delete() }

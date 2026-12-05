@@ -30,8 +30,8 @@ android {
         applicationId = "com.formatunlock.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "5.3.0"
+        versionCode = 10
+        versionName = "6.0.0"
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -108,6 +108,11 @@ dependencies {
     } else {
         implementation("com.antonkarpenko:ffmpeg-kit-full-gpl:3.0.0-beta01")
     }
+
+    // OCR「图片扫描为文档」：ML Kit 文字识别，bundled 模型随包分发，离线可用、无需 Google Play Services。
+    // latin(默认) + chinese 两个识别器，覆盖中英文混排文档；模型文件在 assets/mlkit-google-ocr-models/。
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
 
     testImplementation("junit:junit:4.13.2")
 }

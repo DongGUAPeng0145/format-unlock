@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.formatunlock.app.MainActivity
@@ -22,6 +23,12 @@ import java.util.concurrent.CopyOnWriteArrayList
  *  - 所有 UI 更新都切回主线程，线程池只管干活。
  *
  * 子类只实现 [group] / [taskKind] / [mimeFilters] / [createRunner]。
+ *
+ * v6.0：
+ *  - onViewCreated 里先 `ThemeEngine.apply(view)`，整页配色/形状/字体按当前主题绘制；
+ *  - 可见性切换一律走 [Motion.toggle]（带淡入淡出），不再直接 setVisibility；
+ *  - 移除一行走 [TaskRow.exit]，先收窄淡出再删 view；
+ *  - 入场动画统一交给 [Motion]（先 addView 再播，动画被打断也会把 alpha 复位）。
  */
 abstract class BaseTaskFragment(
     layoutRes: Int
@@ -51,7 +58,7 @@ abstract class BaseTaskFragment(
     private lateinit var btnClear: MaterialButton
     private var btnCancel: MaterialButton? = null
     private var queueHeader: View? = null
-    private var queueCount: android.widget.TextView? = null
+    private var queueCount: TextView? = null
 
     private val picker =
         registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -60,6 +67,8 @@ abstract class BaseTaskFragment(
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        ThemeEngine.apply(view)
+
         taskContainer = view.findViewById(R.id.task_container)
         emptyState = view.findViewById(R.id.empty_state)
         actionRow = view.findViewById(R.id.action_row)
@@ -73,6 +82,10 @@ abstract class BaseTaskFragment(
         btnStart.setOnClickListener { startAll() }
         btnClear.setOnClickListener { confirmClear() }
         btnCancel?.setOnClickListener { confirmCancel() }
+        Motion.attachPress(view.findViewById(R.id.btn_pick))
+        Motion.attachPress(btnStart)
+        Motion.attachPress(btnClear)
+        btnCancel?.let { Motion.attachPress(it) }
 
         TaskHub.addListener(this)
         rebuild()
@@ -87,6 +100,12 @@ abstract class BaseTaskFragment(
     private fun launchPicker() {
         runCatching { picker.launch(mimeFilters()) }
             .onFailure { toast(getString(R.string.toast_ffmpeg_missing)) }
+    }
+
+    /** 外部（扫描页）把一批 Uri 交给这一页建任务。 */
+    fun enqueue(uris: List<Uri>) {
+        if (!isAdded || uris.isEmpty()) return
+        onPicked(uris)
     }
 
     /** 选完文件：立刻建任务（排队中），用户再点"开始"。 */
@@ -166,8 +185,9 @@ abstract class BaseTaskFragment(
             taskContainer.addView(row.root)
             rows.add(row)
         }
-        emptyState.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
-        actionRow.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+        // 空态/操作栏用 fade=false 直接切，避免「刚 addView 完就播淡入」闪一下
+        Motion.toggle(emptyState, list.isEmpty(), fade = false)
+        Motion.toggle(actionRow, list.isNotEmpty(), fade = false)
         refreshActions()
     }
 
@@ -180,9 +200,20 @@ abstract class BaseTaskFragment(
         TaskHub.remove(t)
         if (idx >= 0 && idx < rows.size) {
             val row = rows.removeAt(idx)
-            taskContainer.removeView(row.root)
+            if (rows.isEmpty()) {
+                taskContainer.removeView(row.root)
+                rebuild()
+            } else {
+                // 先收窄淡出，再从容器里摘掉
+                row.exit {
+                    if (!isAdded) return@exit
+                    taskContainer.removeView(row.root)
+                    refreshActions()
+                }
+            }
+        } else {
+            if (rows.isEmpty()) rebuild() else refreshActions()
         }
-        if (rows.isEmpty()) rebuild() else refreshActions()
     }
 
     /** 只刷新底部按钮 / 空态 / 队列计数，不动列表内容。 */
@@ -190,20 +221,20 @@ abstract class BaseTaskFragment(
         if (!isAdded) return
         val stats = TaskHub.stats(group)
         val hasRows = rows.isNotEmpty()
-        emptyState.visibility = if (hasRows) View.GONE else View.VISIBLE
-        actionRow.visibility = if (hasRows) View.VISIBLE else View.GONE
+        Motion.toggle(emptyState, !hasRows)
+        Motion.toggle(actionRow, hasRows)
 
         // 队列标题在空态时也留着，只是计数为 0，避免动画抖动
-        queueHeader?.visibility = if (hasRows || stats.waiting > 0) View.VISIBLE else View.GONE
+        Motion.toggle(queueHeader, hasRows || stats.waiting > 0)
         queueCount?.text = getString(R.string.hud_queue_count, stats.waiting)
 
         btnStart.isEnabled = stats.waiting > 0
-        btnStart.text = if (stats.waiting > 0) {
+        val nextText = if (stats.waiting > 0) {
             "${getString(R.string.start)}（${stats.waiting}）"
         } else getString(R.string.start)
-        btnClear.visibility = if (hasRows) View.VISIBLE else View.GONE
-        btnCancel?.visibility =
-            if (stats.waiting > 0 || stats.running > 0) View.VISIBLE else View.GONE
+        if (btnStart.text != nextText) btnStart.text = nextText
+        Motion.toggle(btnClear, hasRows)
+        btnCancel?.let { Motion.toggle(it, stats.waiting > 0 || stats.running > 0) }
         (activity as? MainActivity)?.refreshStats()
     }
 

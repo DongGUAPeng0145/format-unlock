@@ -7,6 +7,7 @@
     <string name="tab_image">图片转换</string>
     <string name="tab_audio">音频转换</string>
     <string name="tab_video">视频转换</string>
+    <string name="tab_ocr">扫描文档</string>
 
     <!-- 通用 -->
     <string name="pick_files">选择文件</string>
@@ -37,6 +38,26 @@
     <string name="hero_audio_sub">MP3 / FLAC / WAV / M4A / OGG / OPUS 互转，可自定义码率与质量</string>
     <string name="hero_video_title">视频转换</string>
     <string name="hero_video_sub">MP4 / WebM / MKV / MOV / AVI / GIF 互转，支持分辨率与压缩强度调整</string>
+    <string name="hero_ocr_title">扫描文档</string>
+    <string name="hero_ocr_sub">图片离线识别文字，导出 TXT / Word / PDF，模型随包分发、不联网上传</string>
+
+    <!-- 图片扫描为文档（OCR） -->
+    <string name="ocr_format">文档格式 / FORMAT</string>
+    <string name="ocr_language">识别语言 / LANGUAGE</string>
+    <string name="ocr_layout">排版 / LAYOUT</string>
+    <string name="ocr_lang_auto">中英混合</string>
+    <string name="ocr_lang_zh">中文优先</string>
+    <string name="ocr_lang_en">英文优先</string>
+    <string name="ocr_layout_keep">保留原版式</string>
+    <string name="ocr_layout_reflow">合并成段落</string>
+    <string name="ocr_pick_images">选择要扫描的图片</string>
+    <string name="ocr_offline_badge">离线 · 本地识别</string>
+    <string name="ocr_empty_title">还没有扫描任务</string>
+    <string name="ocr_empty_hint">选择图片或截图，识别结果会保存为可编辑文档</string>
+    <string name="ocr_chars">识别出 %1$d 个字符</string>
+    <string name="ocr_entry">扫描文档</string>
+    <string name="ocr_title">图片扫描为文档</string>
+    <string name="ocr_desc">把图片 / 截图 / 照片里的文字识别出来，导出成 TXT / DOCX / PDF 可编辑文档</string>
 
     <!-- 音乐解密 -->
     <string name="unlock_action">开始解密</string>
@@ -162,4 +183,113 @@
     <string name="cd_threads_minus">减少并发线程</string>
     <string name="cd_threads_plus">增加并发线程</string>
     <string name="threads_set">并发线程已设为 %1$d</string>
+
+    <!-- ================= v6.0 新增 ================= -->
+
+    <!-- 首页工具入口 -->
+    <string name="scan_entry">扫描</string>
+    <string name="scan_title">文件扫描</string>
+    <string name="outputs_entry">输出</string>
+    <string name="outputs_title">输出文件</string>
+    <string name="presets_entry">预设</string>
+    <string name="presets_title">转换预设</string>
+    <string name="theme_entry">主题</string>
+    <string name="theme_title">主题</string>
+    <string name="history_entry">历史</string>
+    <string name="history_title">任务历史</string>
+    <string name="close">关闭</string>
+    <string name="back">返回</string>
+
+    <!-- 四套主题 -->
+    <string name="theme_arknights_title">罗德岛</string>
+    <string name="theme_arknights_desc">琥珀工业 · 切角面板 · 窄体等宽数字（现有界面优化版）</string>
+    <string name="theme_endfield_title">终末地 · 武陵</string>
+    <string name="theme_endfield_desc">青玉与橙陶 · 圆角留白 · 明亮清爽</string>
+    <string name="theme_zenless_title">绝区零</string>
+    <string name="theme_zenless_desc">纯黑底 · 荧光黄与品红 · 粗描边斜体</string>
+    <string name="theme_starrail_title">崩坏：星穹铁道</string>
+    <string name="theme_starrail_desc">深蓝夜幕 · 鎏金与天青 · 大圆角</string>
+    <string name="theme_picker_title">选择主题</string>
+    <string name="theme_picker_hint">切换后界面会立即重绘，不影响任何任务</string>
+    <string name="theme_applied">已切换主题：%1$s</string>
+    <string name="theme_current">当前</string>
+
+    <!-- 文件扫描 -->
+    <string name="scan_desc">按类型扫描本机文件，可勾选后直接加入当前页的队列</string>
+    <string name="scan_type_all">全部</string>
+    <string name="scan_type_audio">音频</string>
+    <string name="scan_type_image">图片</string>
+    <string name="scan_type_video">视频</string>
+    <string name="scan_type_locked">加密音频</string>
+    <string name="scan_type_doc">文档图片</string>
+    <string name="scan_start">开始扫描</string>
+    <string name="scan_stop">停止</string>
+    <string name="scan_scanning">正在扫描…</string>
+    <string name="scan_done">扫描完成：%1$d 个文件</string>
+    <string name="scan_empty">没有找到符合条件的文件</string>
+    <string name="scan_min_size">最小体积</string>
+    <string name="scan_include_cache">包含应用缓存目录</string>
+    <string name="scan_permission_needed">需要存储读取权限才能扫描本机文件</string>
+    <string name="scan_permission_granted">权限已授予，开始扫描…</string>
+    <string name="scan_grant">授权并扫描</string>
+    <string name="scan_stopped">已停止扫描</string>
+    <string name="scan_add_selected">加入队列（%1$d）</string>
+    <string name="scan_selected_count">已选 %1$d 项</string>
+    <string name="scan_files_scanned">已扫描 %1$d 个文件</string>
+    <string name="scan_size_kb">%1$d KB</string>
+    <string name="scan_size_mb">%1$.1f MB</string>
+    <string name="scan_size_gb">%1$.2f GB</string>
+
+    <!-- 输出文件管理 -->
+    <string name="outputs_desc">本次运行生成的文件都在这里，可查看、分享、重命名或删除</string>
+    <string name="outputs_empty">还没有生成任何文件</string>
+    <string name="outputs_count">%1$d 个文件 · %2$s</string>
+    <string name="outputs_open">打开</string>
+    <string name="outputs_share">分享</string>
+    <string name="outputs_rename">重命名</string>
+    <string name="outputs_delete">删除</string>
+    <string name="outputs_delete_confirm">删除这个文件？</string>
+    <string name="outputs_delete_msg">%1$s</string>
+    <string name="outputs_deleted">已删除</string>
+    <string name="outputs_rename_title">重命名</string>
+    <string name="outputs_renamed">已重命名为 %1$s</string>
+    <string name="outputs_open_failed">没有找到能打开这个文件的应用</string>
+    <string name="outputs_refresh">刷新</string>
+
+    <!-- 转换预设 -->
+    <string name="presets_desc">把常用的格式 + 参数组合存下来，一键套用</string>
+    <string name="presets_empty">还没有预设，先在转换页选好参数再点「保存为预设」</string>
+    <string name="presets_save">保存为预设</string>
+    <string name="presets_name_hint">预设名称</string>
+    <string name="presets_apply">套用</string>
+    <string name="presets_remove">删除</string>
+    <string name="presets_saved">预设已保存：%1$s</string>
+    <string name="presets_applied">已套用预设：%1$s</string>
+    <string name="presets_removed">预设已删除</string>
+    <string name="presets_kind_image">图片</string>
+    <string name="presets_kind_audio">音频</string>
+    <string name="presets_kind_video">视频</string>
+    <string name="presets_default_name">%1$s → %2$s</string>
+    <string name="presets_pick_page_first">请先滑动到图片 / 音频 / 视频页再保存预设</string>
+    <string name="presets_apply_failed">主界面不在运行，无法套用</string>
+    <string name="presets_clear">清空预设</string>
+    <string name="presets_cleared">预设已清空</string>
+    <string name="presets_clear_msg">将移除全部预设，此操作无法撤销。</string>
+
+    <!-- 任务历史 -->
+    <string name="history_desc">每一次任务的终态记录，按天分组</string>
+    <string name="history_empty">还没有任何处理记录</string>
+    <string name="history_clear">清空历史</string>
+    <string name="history_cleared">历史已清空</string>
+    <string name="history_requeue">重新加入队列</string>
+    <string name="history_summary">成功 %1$d · 失败 %2$d · 共 %3$s</string>
+    <string name="history_group_today">今天</string>
+    <string name="history_group_yesterday">昨天</string>
+    <string name="history_group_earlier">更早</string>
+
+    <!-- 通用附加 -->
+    <string name="dialog_yes">确定</string>
+    <string name="dialog_no">取消</string>
+    <string name="unknown">未知</string>
+    <string name="none">无</string>
 </resources>

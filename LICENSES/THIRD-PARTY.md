@@ -130,6 +130,32 @@ AAR 位置：`app/libs/ffmpeg-kit-full-gpl-3.0.0-beta01.aar`
 
 ---
 
+## 2.1 文字识别（OCR）— Google ML Kit
+
+「扫描文档」页用 ML Kit 的 **bundled（随包分发）** 文字识别模型做离线 OCR。模型文件
+直接打进 APK 的 `assets/mlkit-google-ocr-models/`，运行时**不联网、不需要 Google Play
+Services**。
+
+| 组件 | 版本 | 许可 | 来源 |
+|---|---|---|---|
+| com.google.mlkit:text-recognition | 16.0.1 | Apache-2.0 | https://developers.google.com/ml-kit/vision/text-recognition |
+| com.google.mlkit:text-recognition-chinese | 16.0.1 | Apache-2.0 | 同上 |
+| com.google.mlkit:text-recognition-bundled-common | 17.0.0 | Apache-2.0 | 同上 |
+| com.google.mlkit:common | 18.11.0 | Apache-2.0 | 同上 |
+| com.google.mlkit:vision-common / vision-interfaces | 17.3.0 / 16.3.0 | Apache-2.0 | 同上 |
+| com.google.android.gms:play-services-mlkit-text-recognition | 19.0.1 | Apache-2.0 | https://developers.google.com/android/guides/setup |
+| com.google.android.gms:play-services-mlkit-text-recognition-chinese | 16.0.1 | Apache-2.0 | 同上 |
+| com.google.android.gms:play-services-mlkit-text-recognition-common | 19.1.0 | Apache-2.0 | 同上 |
+| com.google.android.gms:play-services-base / -basement / -tasks | 18.5.0 / 18.4.0 / 18.2.0 | Apache-2.0 | 同上 |
+| com.google.firebase:firebase-encoders / firebase-annotations | 16.1.0 / 16.0.0 | Apache-2.0 | https://github.com/firebase/firebase-android-sdk |
+| javax.inject:javax.inject | 1 | Apache-2.0 | https://github.com/javax-inject/javax-inject |
+
+模型本体是 Google 训练并发布的 TensorFlow Lite 权重（latin 识别器 + 中文识别器），
+随 `text-recognition-bundled-common` / `text-recognition-chinese` 两个 AAR 的
+`assets/` 目录分发，同样以 Apache-2.0 授权。许可正文：`LICENSES/Apache-2.0.txt`。
+
+---
+
 ## 3. 解密算法来源（unlock-music）
 
 | 项目 | 许可 | 来源 |

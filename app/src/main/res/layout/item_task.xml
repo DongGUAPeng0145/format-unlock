@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  任务行 v5.0 —— 标准控件，无自绘背景。
+  任务行 v6.0 —— 标准控件，背景/字体由 ThemeEngine.apply() 按 tag 绘制。
+  id 与 v5 完全一致：v_state_dot / iv_icon / tv_name / tv_status / tv_percent / progress / btn_remove。
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
-    android:background="@drawable/bg_panel_row"
     android:orientation="vertical"
     android:paddingStart="10dp"
     android:paddingTop="10dp"
     android:paddingEnd="10dp"
-    android:paddingBottom="10dp">
+    android:paddingBottom="10dp"
+    android:tag="panel_row">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -23,17 +23,15 @@
         <View
             android:id="@+id/v_state_dot"
             android:layout_width="4dp"
-            android:layout_height="18dp"
-            android:background="@color/text_secondary" />
+            android:layout_height="18dp" />
 
         <ImageView
             android:id="@+id/iv_icon"
             android:layout_width="16dp"
             android:layout_height="16dp"
             android:layout_marginStart="10dp"
-            android:contentDescription="@string/app_name"
-            android:src="@drawable/ic_file"
-            app:tint="@color/primary" />
+            android:contentDescription="@string/remove_task"
+            android:src="@drawable/ic_file" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -47,9 +45,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="middle"
+                android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textColor="@color/text_primary"
-                android:textSize="13sp" />
+                android:textSize="13sp"
+                android:tag="text" />
 
             <TextView
                 android:id="@+id/tv_status"
@@ -57,9 +56,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:textSize="12sp"
+                android:tag="text_dim" />
         </LinearLayout>
 
         <TextView
@@ -67,15 +67,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:textColor="@color/primary"
+            android:includeFontPadding="false"
             android:textSize="14sp"
-            android:visibility="gone" />
+            android:visibility="gone"
+            android:tag="num" />
 
         <FrameLayout
             android:id="@+id/btn_remove"
             android:layout_width="32dp"
             android:layout_height="32dp"
-            android:layout_marginStart="2dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:contentDescription="@string/cd_remove"
@@ -86,17 +86,18 @@
                 android:layout_height="14dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_close"
-                app:tint="@color/text_secondary" />
+                android:tag="icon_mute" />
         </FrameLayout>
     </LinearLayout>
 
     <ProgressBar
         android:id="@+id/progress"
-        style="@style/Widget.Tech.Progress"
+        style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="3dp"
         android:layout_marginStart="14dp"
         android:layout_marginTop="8dp"
         android:max="100"
-        android:visibility="gone" />
+        android:visibility="gone"
+        android:tag="progress" />
 </LinearLayout>

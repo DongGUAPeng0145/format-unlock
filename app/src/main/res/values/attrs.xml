@@ -1,4 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  v6.0 主题属性系统。
+
+  设计约束（来自 v4 / v5 的教训）：
+   1. 布局里**只用 ?attr/thXxx 引用颜色**（这是 Android 的标准用法，aapt2 完全支持），
+      绝不用 @color/xxx 硬编码 —— 这样 4 套主题共用同一份布局文件。
+   2. 主题样式里**只写字面量颜色**，不写 ?attr/thXxx 自引用，
+      避免「主题引用自己」导致的解析循环。
+   3. 形状（切角 / 圆角 / 描边）与字体**不走 XML**：
+      布局用 android:tag="panel" 之类的标记，运行时由 ThemeEngine 统一绘制，
+      因为 <shape> 表达不了切角，<style> 表达不了「同一控件在四套主题下形状不同」。
+-->
 <resources>
-    <!-- v5.0：不再使用自定义尺寸面板控件，保留空 styleable 以避免旧引用报错 -->
+
+    <!-- ============ 底 / 面 ============ -->
+    <attr name="thBg" format="color" />
+    <attr name="thBgDeep" format="color" />
+    <attr name="thSurface" format="color" />
+    <attr name="thPanel" format="color" />
+    <attr name="thPanelDeep" format="color" />
+    <attr name="thPanelRow" format="color" />
+    <attr name="thHeaderStart" format="color" />
+    <attr name="thHeaderMid" format="color" />
+    <attr name="thHeaderEnd" format="color" />
+
+    <!-- ============ 线 ============ -->
+    <attr name="thLine" format="color" />
+    <attr name="thLineDim" format="color" />
+    <attr name="thDivider" format="color" />
+
+    <!-- ============ 文本 ============ -->
+    <attr name="thText" format="color" />
+    <attr name="thTextDim" format="color" />
+    <attr name="thTextMute" format="color" />
+    <attr name="thOnHero" format="color" />
+    <attr name="thOnHeroDim" format="color" />
+
+    <!-- ============ 强调 ============ -->
+    <attr name="thPrimary" format="color" />
+    <attr name="thPrimaryDark" format="color" />
+    <attr name="thPrimarySoft" format="color" />
+    <attr name="thOnPrimary" format="color" />
+    <attr name="thAccent" format="color" />
+    <attr name="thAccentSoft" format="color" />
+
+    <!-- ============ 状态 ============ -->
+    <attr name="thSuccess" format="color" />
+    <attr name="thError" format="color" />
+    <attr name="thWarning" format="color" />
+    <attr name="thRunningBg" format="color" />
+    <attr name="thSuccessBg" format="color" />
+    <attr name="thErrorBg" format="color" />
+
+    <!-- ============ 胶囊 ============ -->
+    <attr name="thChipBg" format="color" />
+    <attr name="thChipStroke" format="color" />
+    <attr name="thChipText" format="color" />
+    <attr name="thChipTextOn" format="color" />
+
+    <!-- ============ 杂项 ============ -->
+    <attr name="thTrack" format="color" />
+    <attr name="thScrim" format="color" />
+    <attr name="thRipple" format="color" />
+    <attr name="thRippleOnPrimary" format="color" />
+
+    <!-- ============ 形状尺寸（ThemeEngine 读取） ============ -->
+    <attr name="thStroke" format="dimension" />
+    <attr name="thRadius" format="dimension" />
+    <attr name="thCut" format="dimension" />
+    <attr name="thRadiusSmall" format="dimension" />
+    <attr name="thCutSmall" format="dimension" />
+    <attr name="thChipRadius" format="dimension" />
+    <attr name="thChipCut" format="dimension" />
+
+    <!-- ============ 排版（ThemeEngine 读取） ============ -->
+    <attr name="thFontScale" format="float" />
+    <attr name="thTitleItalic" format="boolean" />
+    <attr name="thTitleBold" format="boolean" />
+
+    <!-- ============ 字体 ============ -->
+    <attr name="thFontDisplay" format="reference" />
+    <attr name="thFontText" format="reference" />
+    <attr name="thFontMono" format="reference" />
+
 </resources>
