@@ -177,6 +177,9 @@
     <string name="licenses_title">开源许可</string>
     <string name="licenses_intro">本项目以 GNU GPL v3.0 或更高版本发布。以下为随包分发的第三方组件许可声明，完整清单见 LICENSES/THIRD-PARTY.md。</string>
     <string name="licenses_close">关闭</string>
+    <string name="licenses_load_failed">读取失败</string>
+    <string name="licenses_show">展开</string>
+    <string name="licenses_hide">收起</string>
     <string name="cd_pick_dir">选择输出目录</string>
     <string name="cd_open_dir">打开输出目录</string>
     <string name="cd_reset_dir">重置为默认下载目录</string>
@@ -228,6 +231,7 @@
     <string name="scan_done">扫描完成：%1$d 个文件</string>
     <string name="scan_empty">没有找到符合条件的文件</string>
     <string name="scan_min_size">最小体积</string>
+    <string name="scan_min_size_none">不限</string>
     <string name="scan_include_cache">包含应用缓存目录</string>
     <string name="scan_permission_needed">需要存储读取权限才能扫描本机文件</string>
     <string name="scan_permission_granted">权限已授予，开始扫描…</string>
@@ -282,7 +286,8 @@
     <string name="history_clear">清空历史</string>
     <string name="history_cleared">历史已清空</string>
     <string name="history_requeue">重新加入队列</string>
-    <string name="history_summary">成功 %1$d · 失败 %2$d · 共 %3$s</string>
+    <string name="history_summary">成功 %1$d · 失败 %2$d · 共 %3$d 条</string>
+    <string name="history_total_count">%1$d 条记录</string>
     <string name="history_group_today">今天</string>
     <string name="history_group_yesterday">昨天</string>
     <string name="history_group_earlier">更早</string>
@@ -395,4 +400,115 @@
     <string name="dup_delete_msg">将永久删除 %1$d 个文件，释放 %2$s。此操作不可撤销。</string>
     <string name="dup_deleting">正在删除…</string>
     <string name="dup_deleted">已删除 %1$d / %2$d 个文件</string>
+
+    <!-- ================= v7.0 全新界面 ================= -->
+
+    <!-- 底部导航 -->
+    <string name="nav_home">首页</string>
+    <string name="nav_convert">转换</string>
+    <string name="nav_tools">工具</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- 六套皮肤 -->
+    <string name="skin_modern_title">现代 · 极简</string>
+    <string name="skin_modern_desc">圆角卡片与中性蓝，干净克制</string>
+    <string name="skin_zenless_title">绝区零</string>
+    <string name="skin_zenless_desc">荧光黄绿配霓虹粉，粗描边切角</string>
+    <string name="skin_starrail_title">崩坏：星穹铁道</string>
+    <string name="skin_starrail_desc">深空蓝紫配暖金星芒</string>
+    <string name="skin_endfield_title">终末地 · 武陵</string>
+    <string name="skin_endfield_desc">浅色工业风，青绿配锈橙</string>
+    <string name="skin_rhine_title">明日方舟 · 莱茵生命</string>
+    <string name="skin_rhine_desc">薄荷青配冷蓝，实验室质感</string>
+    <string name="skin_rhodes_title">明日方舟 · 罗德岛</string>
+    <string name="skin_rhodes_desc">青蓝配警示橙，战术终端</string>
+    <string name="skin_section_title">主题风格</string>
+    <string name="skin_section_desc">切换后整个应用立即生效</string>
+    <string name="skin_current">当前</string>
+    <string name="skin_applied">已切换为「%1$s」</string>
+
+    <!-- 首页：自动扫描加密歌曲 -->
+    <string name="home_title">加密歌曲</string>
+    <string name="home_sub">启动后自动扫描本机加密音频</string>
+    <string name="locked_scan_title">自动扫描</string>
+    <string name="locked_scan_hint">正在扫描本机存储…</string>
+    <string name="locked_scanning">已扫描 %1$d 个文件</string>
+    <string name="locked_scan_done">扫描完成 · %1$d 个文件 · %2$s</string>
+    <string name="locked_scan_empty">没有发现加密歌曲</string>
+    <string name="locked_scan_empty_hint">把加密音频放到手机存储里，回到首页会自动再扫一次</string>
+    <string name="locked_found_count">发现 %1$d 首</string>
+    <string name="locked_total_size">共 %1$s</string>
+    <string name="locked_new_badge">新</string>
+    <string name="locked_decrypt_all">全部解密</string>
+    <string name="locked_decrypt_selected">解密所选</string>
+    <string name="locked_rescan">重新扫描</string>
+    <string name="locked_scan_cancel">停止</string>
+    <string name="locked_scan_failed">扫描失败：%1$s</string>
+    <string name="locked_scheme_unknown">未知来源</string>
+    <string name="locked_added">已加入解密队列</string>
+    <string name="locked_added_count">已加入 %1$d 个任务</string>
+    <string name="locked_select_all">全选</string>
+    <string name="locked_unselect_all">取消全选</string>
+    <string name="locked_selected_count">已选 %1$d</string>
+    <string name="locked_perm_needed">需要存储权限才能扫描</string>
+    <string name="locked_perm_rationale">扫描只读取文件名和大小，不会读取文件内容以外的隐私数据</string>
+    <string name="locked_perm_grant">授权</string>
+    <string name="locked_perm_denied">权限被拒绝，请在系统设置里手动开启</string>
+    <string name="locked_auto_scan">启动时自动扫描</string>
+    <string name="locked_auto_scan_desc">回到首页时若结果已过期会自动重扫</string>
+    <string name="locked_min_size">忽略小于 %1$d KB 的文件</string>
+    <string name="locked_scheme_ncm">网易云音乐</string>
+    <string name="locked_scheme_kgm">酷狗音乐</string>
+    <string name="locked_scheme_qmc">QQ音乐</string>
+    <string name="locked_scheme_vpr">酷狗音乐</string>
+    <string name="unlock_failed">解密失败</string>
+
+    <!-- 首页统计与快捷入口 -->
+    <string name="home_stat_title">任务总览</string>
+    <string name="home_quick_title">快捷入口</string>
+    <string name="home_queue_title">解密队列</string>
+    <string name="home_queue_empty">队列是空的</string>
+    <string name="home_queue_empty_hint">扫描到加密歌曲后点「全部解密」</string>
+    <string name="quick_convert">格式转换</string>
+    <string name="quick_convert_desc">图片 / 音频 / 视频 / 文档</string>
+    <string name="quick_tools">实用工具</string>
+    <string name="quick_tools_desc">文件扫描 · 输出管理 · 校验查重</string>
+
+    <!-- 转换页 -->
+    <string name="conv_title">格式转换</string>
+    <string name="conv_sub">选文件 → 选目标格式 → 开始</string>
+    <string name="conv_target_format">目标格式</string>
+    <string name="conv_option">参数</string>
+    <string name="conv_queue">任务队列</string>
+    <string name="conv_empty">还没有任务</string>
+    <string name="conv_empty_hint">点「选择文件」加入任务</string>
+    <string name="conv_pick">选择文件</string>
+    <string name="conv_start">开始转换</string>
+    <string name="conv_need_pick">先选择文件</string>
+    <string name="conv_need_format">先选择目标格式</string>
+    <string name="conv_selected_count">已选 %1$d 个文件</string>
+    <string name="conv_ocr_hint">图片 → 可编辑文档，离线识别</string>
+
+    <!-- 工具页 -->
+    <string name="tools_title">实用工具</string>
+    <string name="tools_sub">文件扫描、输出管理、校验查重</string>
+
+    <!-- 设置页 -->
+    <string name="set_title">设置</string>
+    <string name="set_sub">主题、输出目录与并发</string>
+    <string name="set_output_title">输出目录</string>
+    <string name="set_output_desc">转换与解密结果保存位置</string>
+    <string name="set_threads_title">并发线程</string>
+    <string name="set_threads_desc">同时执行的任务数（1–%1$d）</string>
+    <string name="set_about_title">关于</string>
+    <string name="set_licenses">开源许可</string>
+    <string name="set_licenses_desc">GPL-3.0 及第三方组件声明</string>
+    <string name="set_version">版本 %1$s</string>
+
+    <!-- 通用 -->
+    <string name="cd_back">返回</string>
+    <string name="cd_close">关闭</string>
+    <string name="common_ok">确定</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_empty">暂无内容</string>
 </resources>

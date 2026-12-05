@@ -1,252 +1,191 @@
 package com.formatunlock.app
 
+import com.formatunlock.app.R
+
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.Space
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import com.formatunlock.app.ui.AppTheme
-import com.formatunlock.app.ui.Motion
-import com.formatunlock.app.ui.ThemeEngine
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.formatunlock.app.ui.BaseActivity
+import com.formatunlock.app.ui.Painter
+import com.formatunlock.app.ui.RowAdapter
+import com.formatunlock.app.ui.Widgets
 import com.formatunlock.app.util.HistoryStore
-import com.formatunlock.app.util.OutputRegistry
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.formatunlock.app.util.Pages
+import java.util.Calendar
+import java.util.Locale
 
 /**
- * 任务历史：按天分组列出每一次任务终态（成功 / 失败 / 取消），可整体清空。
+ * v7.0 任务历史：按天分组列出每一次任务的终态。
  *
- * 重新加入队列需要原始 Uri，而历史只记了文件名，所以这里不提供重做入口 ——
- * 保留「清空」与统计，够用且不引入拿不到文件的假入口。
+ * ## 为什么没有「重新加入队列」
+ * 历史只记了文件名，没有保留原始 Uri —— 时间一长 SAF 授权也未必还在，
+ * 拿不到文件就没有可执行的重做入口。这里只提供统计与清空。
  */
-class HistoryActivity : AppCompatActivity() {
+class HistoryActivity : BaseActivity() {
 
-    private lateinit var listBox: LinearLayout
+    override val titleText: CharSequence get() = getString(R.string.history_title)
+
+    override val scrollable: Boolean = false
+
     private lateinit var summary: TextView
+    private lateinit var emptyBox: View
+    private lateinit var listView: RecyclerView
+    private lateinit var adapter: HistoryAdapter
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(AppTheme.current(this).styleRes)
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_history)
-        listBox = findViewById(R.id.history_list)
-        summary = findViewById(R.id.history_summary)
-        applyStatusBarInset()
+    override fun onCreateContent(savedInstanceState: Bundle?) {
+        content.addView(hintText(getString(R.string.history_desc)))
 
-        findViewById<View>(R.id.btn_history_clear).setOnClickListener { confirmClear() }
-        Motion.attachPress(findViewById(R.id.btn_history_clear), 0.95f)
+        summary = Widgets.text(this, Painter.TEXT_MONO, 12f, "", 2)
+        Widgets.marginVerticalDp(summary, 0f, 10f)
+        content.addView(summary)
 
-        ThemeEngine.apply(findViewById(R.id.history_header))
-        ThemeEngine.apply(findViewById(R.id.history_footer))
-        render()
+        val clear = Widgets.button(this, Painter.BTN_GHOST, getString(R.string.history_clear), 13f, 36f) {
+            confirm(getString(R.string.dialog_clear_title), getString(R.string.dialog_clear_msg)) {
+                HistoryStore.clear(this)
+                toast(getString(R.string.history_cleared))
+                reload()
+            }
+        }
+        content.addView(clear)
+
+        emptyBox = Widgets.text(this, Painter.TEXT_MUTE, 13f, getString(R.string.history_empty), 2).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, tk.dpInt(48f), 0, tk.dpInt(48f))
+        }
+        content.addView(emptyBox)
+
+        listView = RecyclerView(this).apply {
+            layoutManager = LinearLayoutManager(this@HistoryActivity)
+            isVerticalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        }
+        adapter = HistoryAdapter()
+        listView.adapter = adapter
+        content.addView(listView)
+
+        reload()
     }
 
-    private fun applyStatusBarInset() {
-        val header = findViewById<View>(R.id.history_header)
-        val space = findViewById<Space>(R.id.status_bar_space)
-        ViewCompat.setOnApplyWindowInsetsListener(header) { _, insets ->
-            val top = insets.getInsets(
-                androidx.core.view.WindowInsetsCompat.Type.systemBars()
-            ).top
-            space.layoutParams = space.layoutParams.apply { height = top }
-            insets
-        }
-        ViewCompat.requestApplyInsets(header)
-    }
+    private fun reload() {
+        val all = HistoryStore.list(this)
+        val ok = all.count { it.ok }
+        summary.text = getString(R.string.history_summary, ok, all.size - ok, all.size)
+        summary.visibility = if (all.isEmpty()) View.GONE else View.VISIBLE
 
-    // ------------------------------------------------------------------ 渲染
-
-    private fun render() {
-        val ctx = this
-        listBox.removeAllViews()
-        val all = HistoryStore.list(ctx)
-
-        if (all.isEmpty()) {
-            summary.text = getString(R.string.history_desc)
-            listBox.addView(TextView(ctx).apply {
-                text = getString(R.string.history_empty)
-                textSize = 13f
-                includeFontPadding = false
-                typeface = ThemeEngine.textTypeface(this@HistoryActivity)
-                setTextColor(ThemeEngine.textMute(ctx))
-                gravity = Gravity.CENTER
-                setPadding(0, Motion.dp(ctx, 40f).toInt(), 0, Motion.dp(ctx, 40f).toInt())
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-            })
-            return
-        }
-
-        val okCount = all.count { it.ok }
-        val failCount = all.size - okCount
-        // ⚠️ 历史里只存了产出**文件名**，不是 content uri —— 旧版这里
-        // `OutputRegistry.sizeOf(ctx, Uri.parse(e.outName))` 必然抛异常被 runCatching 吞掉，
-        // 每项都是 0 → humanSize(0) 返回 "—" → 汇总永远显示「共 —」。
-        // 改成从登记表按文件名反查体积：登记表里已经存了 size，不需要任何 IPC。
-        val sizes = HashMap<String, Long>()
-        OutputRegistry.list(ctx).forEach { sizes[it.name] = it.size }
-        val totalBytes = all.filter { it.ok }.sumOf { e -> sizes[e.outName] ?: 0L }
-        summary.text = getString(
-            R.string.history_summary, okCount, failCount, OutputRegistry.humanSize(totalBytes)
-        )
-
-        val today = HistoryStore.dayKey(System.currentTimeMillis())
-        val yesterday = HistoryStore.dayKey(System.currentTimeMillis() - 86_400_000L)
+        val today = dayKey(System.currentTimeMillis())
+        val yesterday = dayKey(System.currentTimeMillis() - 86_400_000L)
+        val rows = ArrayList<Row>()
         var lastGroup = ""
-        all.forEachIndexed { i, item ->
-            val key = HistoryStore.dayKey(item.time)
-            val title = when (key) {
+        all.forEach { item ->
+            val group = when (HistoryStore.dayKey(item.time)) {
                 today -> getString(R.string.history_group_today)
                 yesterday -> getString(R.string.history_group_yesterday)
                 else -> getString(R.string.history_group_earlier)
             }
-            if (title != lastGroup) {
-                lastGroup = title
-                listBox.addView(groupHeader(title))
+            if (group != lastGroup) {
+                rows.add(Row.Header(group))
+                lastGroup = group
             }
-            val row = row(item)
-            listBox.addView(row)
-            Motion.attachPress(row, 0.985f)
-            if (i < 40) Motion.enter(row, (i * 14L).coerceAtMost(240L), Motion.dp(ctx, 6f))
-        }
-        ThemeEngine.apply(listBox)
-    }
-
-    private fun groupHeader(title: String): View {
-        val ctx = this
-        return LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = Motion.dp(ctx, 12f).toInt()
-                bottomMargin = Motion.dp(ctx, 6f).toInt()
-            }
-            addView(View(ctx).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    Motion.dp(ctx, 3f).toInt(), Motion.dp(ctx, 12f).toInt()
-                ).apply { marginEnd = Motion.dp(ctx, 8f).toInt() }
-                background = ThemeEngine.shape(ctx, ThemeEngine.primary(ctx), 0)
-            })
-            addView(TextView(ctx).apply {
-                text = title
-                textSize = 10f
-                includeFontPadding = false
-                typeface = ThemeEngine.monoTypeface(this@HistoryActivity)
-                letterSpacing = 0.16f
-                setTextColor(ThemeEngine.textMute(ctx))
-            })
-        }
-    }
-
-    private fun row(item: HistoryStore.Item): View {
-        val ctx = this
-        val color = if (item.ok) ThemeEngine.success(ctx) else ThemeEngine.error(ctx)
-
-        val root = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(
-                Motion.dp(ctx, 12f).toInt(), Motion.dp(ctx, 10f).toInt(),
-                Motion.dp(ctx, 12f).toInt(), Motion.dp(ctx, 10f).toInt()
-            )
-            background = ThemeEngine.shape(
-                ctx, ThemeEngine.panelRow(ctx), ThemeEngine.divider(ctx),
-                stroke = ThemeEngine.strokeWidth(ctx),
-                corner = ThemeEngine.radiusSmall(ctx), chamfer = ThemeEngine.cutSmall(ctx)
-            )
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = Motion.dp(ctx, 6f).toInt() }
+            rows.add(Row.Item(item))
         }
 
-        root.addView(View(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                Motion.dp(ctx, 4f).toInt(), Motion.dp(ctx, 20f).toInt()
-            ).apply { marginEnd = Motion.dp(ctx, 10f).toInt() }
-            background = ThemeEngine.shape(ctx, color, 0)
-        })
-
-        root.addView(LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            addView(TextView(ctx).apply {
-                text = item.name
-                textSize = 13f
-                includeFontPadding = false
-                typeface = ThemeEngine.textTypeface(this@HistoryActivity)
-                setTextColor(ThemeEngine.text(ctx))
-                maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
-            })
-            addView(TextView(ctx).apply {
-                text = if (item.ok) {
-                    item.outName.ifBlank { getString(R.string.done) }
-                } else {
-                    item.message.ifBlank { getString(R.string.failed) }
-                }
-                textSize = 11f
-                includeFontPadding = false
-                typeface = ThemeEngine.monoTypeface(this@HistoryActivity)
-                setTextColor(ThemeEngine.textDim(ctx))
-                letterSpacing = 0.03f
-                maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { topMargin = Motion.dp(ctx, 3f).toInt() }
-            })
-        })
-
-        root.addView(TextView(ctx).apply {
-            text = clock(item.time)
-            textSize = 11f
-            includeFontPadding = false
-            typeface = ThemeEngine.monoTypeface(this@HistoryActivity)
-            setTextColor(ThemeEngine.textMute(ctx))
-            letterSpacing = 0.04f
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { marginStart = Motion.dp(ctx, 8f).toInt() }
-        })
-        return root
+        adapter.replaceAll(rows)
+        emptyBox.visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
+        listView.visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
     }
 
-    private fun clock(time: Long): String {
-        val c = java.util.Calendar.getInstance()
-        c.timeInMillis = time
-        return "%02d:%02d".format(
-            c.get(java.util.Calendar.HOUR_OF_DAY),
-            c.get(java.util.Calendar.MINUTE)
+    private fun dayKey(time: Long): String {
+        val cal = Calendar.getInstance().apply { timeInMillis = time }
+        return String.format(
+            Locale.US,
+            "%04d%02d%02d",
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH) + 1,
+            cal.get(Calendar.DAY_OF_MONTH),
         )
     }
 
-    // ------------------------------------------------------------------ 操作
-
-    private fun confirmClear() {
-        if (HistoryStore.list(this).isEmpty()) return
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.history_clear)
-            .setMessage(R.string.dialog_clear_msg)
-            .setPositiveButton(R.string.dialog_yes) { _, _ ->
-                HistoryStore.clear(this)
-                toast(getString(R.string.history_cleared))
-                render()
-            }
-            .setNegativeButton(R.string.dialog_no, null)
-            .show()
+    private fun pageLabel(page: Int): String = when (page) {
+        Pages.IMAGE -> getString(R.string.presets_kind_image)
+        Pages.AUDIO -> getString(R.string.presets_kind_audio)
+        Pages.VIDEO -> getString(R.string.presets_kind_video)
+        Pages.OCR -> getString(R.string.tab_ocr)
+        else -> getString(R.string.tab_unlock)
     }
 
-    private fun toast(msg: String) {
-        android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show()
+    private fun timeLabel(time: Long): String {
+        val cal = Calendar.getInstance().apply { timeInMillis = time }
+        return String.format(
+            Locale.US,
+            "%02d:%02d",
+            cal.get(Calendar.HOUR_OF_DAY),
+            cal.get(Calendar.MINUTE),
+        )
+    }
+
+    // ── 列表 ────────────────────────────────────────────────
+
+    private sealed class Row {
+        data class Header(val title: String) : Row()
+        data class Item(val entry: HistoryStore.Item) : Row()
+    }
+
+    private inner class HistoryAdapter : RowAdapter<Row, HistoryAdapter.Holder>() {
+
+        inner class Holder(
+            root: View,
+            val title: TextView,
+            val sub: TextView?,
+        ) : RowAdapter.RowHolder(root)
+
+        override fun getItemViewType(position: Int): Int =
+            if (items()[position] is Row.Header) 0 else 1
+
+        override fun createRow(parent: ViewGroup, viewType: Int): Holder {
+            if (viewType == 0) {
+                val head = Widgets.text(this@HistoryActivity, Painter.TEXT_TITLE, 12f, "", 1)
+                Widgets.marginVerticalDp(head, 12f, 6f)
+                return Holder(head, head, null)
+            }
+            val panel = Widgets.panel(this@HistoryActivity, Painter.PANEL, 12f)
+            Widgets.marginVerticalDp(panel, 0f, 8f)
+            val title = Widgets.text(this@HistoryActivity, Painter.TEXT_BODY, 13f, "", 2)
+            val sub = Widgets.text(this@HistoryActivity, Painter.TEXT_MUTE, 11.5f, "", 2)
+            Widgets.marginVerticalDp(sub, 4f, 0f)
+            panel.addView(title)
+            panel.addView(sub)
+            return Holder(panel, title, sub)
+        }
+
+        override fun bindRow(holder: Holder, item: Row, position: Int) {
+            when (item) {
+                is Row.Header -> holder.title.text = item.title
+                is Row.Item -> {
+                    val e = item.entry
+                    holder.title.text = e.name
+                    holder.sub?.text = buildString {
+                        append(if (e.ok) getString(R.string.stat_ok) else getString(R.string.stat_fail))
+                        append(" · ")
+                        append(pageLabel(e.page))
+                        if (e.outName.isNotBlank()) {
+                            append(" → ")
+                            append(e.outName)
+                        }
+                        if (e.message.isNotBlank()) {
+                            append(" · ")
+                            append(e.message)
+                        }
+                        append(" · ")
+                        append(timeLabel(e.time))
+                    }
+                }
+            }
+        }
     }
 }

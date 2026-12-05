@@ -1,23 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  v7.0 设计系统：运行时角色标签。
+
+  Skin.kt 递归整棵 View 树，按控件的 android:tag 决定怎么画。
+  形状（圆角 / 切角 / 描边粗细）由 Skin 按当前皮肤给出，
+  因此 XML 里不写 background / shape —— 换肤时不需要改布局。
+
+  改动清单必须与 ui/Skin.kt 的 ROLE 表保持一致。
+-->
 <resources>
-    <!-- ThemeEngine 用：记录文本原始字号，保证主题切换时字号缩放只应用一次 -->
-    <item name="tag_base_size" type="id" />
-    <!-- Motion 用：标记一个 View 是否已经播放过入场动画 -->
-    <item name="tag_entered" type="id" />
-    <!-- Motion 用：标记 View 当前是否处于「按压中」 -->
-    <item name="tag_pressed" type="id" />
-    <!-- Motion 用：记下当前按压用的 ViewPropertyAnimator，保证同一 View 不会叠两套按压缩放 -->
-    <item name="tag_pressed_anim" type="id" />
-    <!-- Chips 用：选中态与下标不再占用 android:tag（那是 ThemeEngine 的角色标记） -->
-    <item name="tag_chip_selected" type="id" />
+    <!-- 容器 -->
+    <item name="tag_panel" type="id" />        <!-- 卡片 -->
+    <item name="tag_panel_alt" type="id" />    <!-- 卡片内次级块 -->
+    <item name="tag_panel_deep" type="id" />   <!-- 凹陷块 / 输入框 -->
+    <item name="tag_panel_flat" type="id" />   <!-- 无描边卡片 -->
+    <item name="tag_panel_accent" type="id" /> <!-- 主色淡底卡片 -->
+    <item name="tag_hero" type="id" />         <!-- 首页主视觉区 -->
+    <item name="tag_divider" type="id" />      <!-- 1px 分隔线 -->
+    <item name="tag_scrim" type="id" />        <!-- 弹层遮罩 -->
+
+    <!-- 按钮 -->
+    <item name="tag_btn_primary" type="id" />
+    <item name="tag_btn_ghost" type="id" />
+    <item name="tag_btn_soft" type="id" />
+    <item name="tag_btn_danger" type="id" />
+    <item name="tag_btn_icon" type="id" />     <!-- 纯图标圆形按钮 -->
+
+    <!-- 胶囊 / 选项 -->
+    <item name="tag_chip" type="id" />
+    <item name="tag_chip_on" type="id" />
+
+    <!-- 文字 -->
+    <item name="tag_text_display" type="id" /> <!-- 大标题 -->
+    <item name="tag_text_title" type="id" />
+    <item name="tag_text_body" type="id" />
+    <item name="tag_text_sub" type="id" />
+    <item name="tag_text_mute" type="id" />
+    <item name="tag_text_mono" type="id" />    <!-- 等宽数字 -->
+    <item name="tag_text_brand" type="id" />   <!-- 主色强调文字 -->
+    <item name="tag_text_on_primary" type="id" /> <!-- 主色按钮上的文字 -->
+    <item name="tag_text_success" type="id" />
+    <item name="tag_text_error" type="id" />
+    <item name="tag_text_warning" type="id" />
+    <item name="tag_text_info" type="id" />
+    <item name="tag_text_running" type="id" />
+
+    <!-- 图标 -->
+    <item name="tag_icon" type="id" />
+    <item name="tag_icon_brand" type="id" />
+    <item name="tag_icon_on_primary" type="id" />
+    <item name="tag_icon_error" type="id" />
+
+    <!-- 语义徽标（配色由 tag_kind 决定） -->
+    <item name="tag_badge" type="id" />
+
+    <!-- 进度 -->
+    <item name="tag_progress" type="id" />
+    <item name="tag_progress_thin" type="id" />
+
+    <!-- 运行时状态（不由 Skin 直接读，供动画与组件使用） -->
+    <item name="tag_base_size" type="id" />     <!-- TextView 原始字号（字号倍率换肤用） -->
+    <item name="tag_base_shape" type="id" />   <!-- 控件的裸形状（水波纹内层） -->
+    <item name="tag_entered" type="id" />      <!-- 入场动画已播过 -->
+    <item name="tag_pressed_anim" type="id" /> <!-- 当前按压动画 -->
+    <item name="tag_anim" type="id" />         <!-- 当前入场动画 -->
+    <item name="tag_breathe_task" type="id" /> <!-- 当前呼吸灯任务 -->
     <item name="tag_chip_index" type="id" />
-    <!-- 主题卡片用 -->
     <item name="tag_theme_id" type="id" />
-    <!-- 扫描结果行用 -->
-    <item name="tag_scan_uri" type="id" />
-    <item name="tag_scan_checked" type="id" />
-    <!-- 输出文件行用 -->
-    <item name="tag_out_uri" type="id" />
-    <!-- 预设行用 -->
-    <item name="tag_preset_id" type="id" />
+    <item name="tag_kind" type="id" />        <!-- 语义徽标的 kind（Tokens.KIND_*） -->
+    <item name="tag_payload" type="id" />     <!-- 组件携带的任意数据 -->
 </resources>

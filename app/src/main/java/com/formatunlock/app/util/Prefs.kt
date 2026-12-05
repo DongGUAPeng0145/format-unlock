@@ -19,6 +19,10 @@ object Prefs {
     private const val K_FIRST_RUN = "first_run_done"
     private const val K_HISTORY = "history_json"
     private const val K_PRESETS = "presets_json"
+    private const val K_SKIN = "skin_id"
+    private const val K_LOCKED_SCAN_AT = "locked_scan_at"
+    private const val K_AUTO_SCAN = "auto_scan_locked"
+    private const val K_SEEN_SKINS = "seen_skins"
 
     private fun sp(c: Context) = c.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
@@ -69,6 +73,40 @@ object Prefs {
 
     fun setTheme(context: Context, id: String) {
         sp(context).edit().putString(K_THEME, id).apply()
+    }
+
+    // ------------------------------------------------------------ 皮肤（v7.0）
+
+    /** 当前皮肤 id（[com.formatunlock.app.ui.Skin.id]），未设置返回 null。 */
+    fun skin(context: Context): String? = sp(context).getString(K_SKIN, null)
+
+    fun setSkin(context: Context, id: String) {
+        sp(context).edit().putString(K_SKIN, id).apply()
+    }
+
+    /** 已经看过哪些皮肤的引导（用于首次切换皮肤时给一次提示）。 */
+    fun seenSkins(context: Context): Set<String> =
+        sp(context).getStringSet(K_SEEN_SKINS, emptySet()) ?: emptySet()
+
+    fun markSkinSeen(context: Context, id: String) {
+        val now = seenSkins(context).toMutableSet().apply { add(id) }
+        sp(context).edit().putStringSet(K_SEEN_SKINS, now).apply()
+    }
+
+    // ------------------------------------------------------------ 加密歌曲自动扫描（v7.0）
+
+    /** 上次成功扫描的时间戳（毫秒）；用于把结果标记成「新增」。 */
+    fun lastLockedScanAt(context: Context): Long = sp(context).getLong(K_LOCKED_SCAN_AT, 0L)
+
+    fun setLastLockedScanAt(context: Context, at: Long) {
+        sp(context).edit().putLong(K_LOCKED_SCAN_AT, at).apply()
+    }
+
+    /** 启动时是否自动扫描加密歌曲（默认开）。 */
+    fun autoScanLocked(context: Context): Boolean = sp(context).getBoolean(K_AUTO_SCAN, true)
+
+    fun setAutoScanLocked(context: Context, on: Boolean) {
+        sp(context).edit().putBoolean(K_AUTO_SCAN, on).apply()
     }
 
     // ------------------------------------------------------------ 扫描

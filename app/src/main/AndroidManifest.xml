@@ -13,8 +13,7 @@
         android:maxSdkVersion="32" />
 
     <!--
-      v6.0 文件扫描：读 MediaStore 必须声明。
-      旧清单只有上面两条且全工程没有任何 requestPermissions，导致
+      读 MediaStore 必须声明，否则：
       API 33+ 只能查到本应用自己产出的媒体、API 29-32 一条都查不到 —— 扫描页基本是空列表。
       API 33+ 用细分媒体权限，32 及以下继续用 READ_EXTERNAL_STORAGE。
     -->
@@ -59,6 +58,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
         <!-- 开源许可页：展示 assets/licenses/ 下随包分发的许可全文（GPL-3.0 要求） -->
         <activity
             android:name=".LicensesActivity"
@@ -66,56 +66,49 @@
             android:label="@string/licenses_title"
             android:parentActivityName=".MainActivity" />
 
-        <!-- v6.0：四套主题切换 -->
-        <activity
-            android:name=".ThemeActivity"
-            android:exported="false"
-            android:label="@string/theme_title"
-            android:parentActivityName=".MainActivity" />
-
-        <!-- v6.0：文件扫描（只读 MediaStore，需要 READ_MEDIA_* / READ_EXTERNAL_STORAGE） -->
+        <!-- 文件扫描（只读 MediaStore，需要 READ_MEDIA_* / READ_EXTERNAL_STORAGE） -->
         <activity
             android:name=".ScanActivity"
             android:exported="false"
             android:label="@string/scan_title"
             android:parentActivityName=".MainActivity" />
 
-        <!-- v6.0：输出文件管理（打开 / 分享 / 重命名 / 删除） -->
+        <!-- 输出文件管理（打开 / 分享 / 重命名 / 删除） -->
         <activity
             android:name=".OutputsActivity"
             android:exported="false"
             android:label="@string/outputs_title"
             android:parentActivityName=".MainActivity" />
 
-        <!-- v6.0：转换预设 -->
+        <!-- 转换预设 -->
         <activity
             android:name=".PresetsActivity"
             android:exported="false"
             android:label="@string/presets_title"
             android:parentActivityName=".MainActivity" />
 
-        <!-- v6.0：任务历史 -->
+        <!-- 任务历史 -->
         <activity
             android:name=".HistoryActivity"
             android:exported="false"
             android:label="@string/history_title"
             android:parentActivityName=".MainActivity" />
 
-        <!-- v6.1：媒体信息查看（FFprobeKit 探测 SAF uri，不拷文件） -->
+        <!-- 媒体信息查看（FFprobeKit 探测 SAF uri，不拷文件） -->
         <activity
             android:name=".InfoActivity"
             android:exported="false"
             android:label="@string/info_title"
             android:parentActivityName=".MainActivity" />
 
-        <!-- v6.1：文件哈希校验（流式 MD5 / SHA-1 / SHA-256，可粘贴官方值比对） -->
+        <!-- 文件哈希校验（流式 MD5 / SHA-1 / SHA-256，可粘贴官方值比对） -->
         <activity
             android:name=".HashActivity"
             android:exported="false"
             android:label="@string/hash_title"
             android:parentActivityName=".MainActivity" />
 
-        <!-- v6.1：重复文件检测（大小 → 头尾指纹 → 全量哈希三级筛选） -->
+        <!-- 重复文件检测（大小 → 头尾指纹 → 全量哈希三级筛选） -->
         <activity
             android:name=".DuplicateActivity"
             android:exported="false"

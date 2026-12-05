@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  v7.0 启动图标单色层（Android 13+ 主题图标）。
+
+  系统会把这一层整块染色后叠到壁纸色上，所以这里**只能有一份形状**：
+  不能画圆盘底（会把整个图标糊成一个实心圆），也不能用渐变（染色会按 alpha 通道取形，
+  渐变会被压成整块不透明）。只留「音符 + 双向箭头」两个剪影，全部填满黑色。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 音符符干 -->
+    <path
+        android:pathData="M57.5,66 L57.5,31"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round" />
+
+    <!-- 音符符尾 -->
+    <path
+        android:pathData="M57.5,31 C66,33 71,40 69.5,49"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round" />
+
+    <!-- 音符符头 -->
+    <group
+        android:rotation="-20"
+        android:pivotX="48"
+        android:pivotY="69">
+        <path
+            android:pathData="M37,69 A11,8.5 0 1,0 59,69 A11,8.5 0 1,0 37,69 Z"
+            android:fillColor="#FF000000" />
+    </group>
+
+    <!-- 双向箭头剪影 -->
+    <path
+        android:pathData="M71.5,73.5 L82.5,73.5 M79,70 L82.5,73.5 L79,77"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M82.5,80.5 L71.5,80.5 M75,77 L71.5,80.5 L75,84"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

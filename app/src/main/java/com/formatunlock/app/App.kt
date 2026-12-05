@@ -2,9 +2,9 @@ package com.formatunlock.app
 
 import android.app.Application
 import com.formatunlock.app.task.TaskHub
-import com.formatunlock.app.ui.AppPages
 import com.formatunlock.app.util.HistoryStore
 import com.formatunlock.app.util.OutputRegistry
+import com.formatunlock.app.util.Pages
 
 /**
  * 应用入口：装崩溃自留证据 + 挂任务终态钩子。
@@ -25,13 +25,8 @@ class App : Application() {
 
     private fun onTaskFinished(task: TaskHub.Task) {
         val ctx = applicationContext
-        val page = when (task.group) {
-            TaskHub.GROUP_IMAGE -> AppPages.IMAGE
-            TaskHub.GROUP_AUDIO -> AppPages.AUDIO
-            TaskHub.GROUP_VIDEO -> AppPages.VIDEO
-            TaskHub.GROUP_OCR -> AppPages.OCR
-            else -> AppPages.UNLOCK
-        }
+        // 三个 Store 的 page 是 Int，用 Pages 统一做 group → page 映射
+        val page = Pages.ofGroup(task.group)
         if (task.state == TaskHub.State.OK) {
             runCatching {
                 OutputRegistry.record(ctx, task.outUri, task.outName.ifBlank { task.displayName }, page)
