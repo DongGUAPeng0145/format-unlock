@@ -180,7 +180,9 @@
         <item name="thHeaderMid">#F3F7F5</item>
         <item name="thHeaderEnd">#E6EDE9</item>
 
-        <item name="thLine">#9DB0AA</item>
+        <!-- 描边线：#9DB0AA 在浅底上只有 1.47~1.75:1，分隔线几乎看不见；
+             提到 #A9B8B3（对 thBg ≈2.1:1）—— 仍是描边级别，但肉眼可辨。 -->
+        <item name="thLine">#A9B8B3</item>
         <item name="thLineDim">#C2D0CB</item>
         <item name="thDivider">#C2D0CB</item>
 
@@ -204,12 +206,13 @@
 
         <!-- 语义色在浅底上也必须过 4.5:1：
              原 thSuccess #1F9D55 在 thBg 上 3.07:1、thWarning/thAccent #D9772B 2.78:1、
-             thError #D93838 4.03:1 —— 状态数字与提示文字会读不清。 -->
-        <item name="thSuccess">#15803D</item>
+             thError #D93838 4.03:1 —— 状态数字与提示文字会读不清。
+             #15803D 在 thBg 上仍只有 4.40:1，再压一档到 #14713A（≈4.9:1）。 -->
+        <item name="thSuccess">#14713A</item>
         <item name="thError">#C22727</item>
         <item name="thWarning">#A8541A</item>
         <item name="thRunningBg">#1F0A7563</item>
-        <item name="thSuccessBg">#1F15803D</item>
+        <item name="thSuccessBg">#1F14713A</item>
         <item name="thErrorBg">#1FC22727</item>
 
         <item name="thChipBg">#F2F6F5</item>

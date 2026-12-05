@@ -70,10 +70,19 @@ object PresetStore {
         sp(context).edit().remove(KEY).commit()
     }
 
+    /**
+     * 净化预设名。名字来自用户输入的 EditText：换行会破坏行分隔，
+     * `\r` 可以从粘贴板进来，`\u0001` 是字段分隔符——三者都必须压掉。
+     */
+    private fun clean(s: String): String = s
+        .replace('\n', ' ')
+        .replace('\r', ' ')
+        .replace(SEP, " ")
+
     private fun persist(context: Context, all: List<Preset>) {
         val text = all.joinToString("\n") {
             listOf(
-                it.id.toString(), it.name.replace('\n', ' '), it.page.toString(),
+                it.id.toString(), clean(it.name), it.page.toString(),
                 it.formatIndex.toString(), it.optionIndex.toString()
             ).joinToString(SEP)
         }

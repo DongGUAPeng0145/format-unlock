@@ -36,6 +36,13 @@ class OcrFragment : BaseTaskFragment(R.layout.fragment_ocr) {
         super.onViewCreated(view, savedInstanceState)
         val ctx = requireContext()
 
+        // 旋转 / 主题 recreate 后把三个胶囊的选中项读回来
+        savedInstanceState?.let {
+            formatIndex = it.getInt(KEY_FORMAT, 0)
+            languageIndex = it.getInt(KEY_LANGUAGE, 0)
+            layoutIndex = it.getInt(KEY_LAYOUT, 0)
+        }
+
         formatContainer = view.findViewById(R.id.format_container)
         languageContainer = view.findViewById(R.id.language_container)
         optionContainer = view.findViewById(R.id.option_container)
@@ -61,6 +68,23 @@ class OcrFragment : BaseTaskFragment(R.layout.fragment_ocr) {
             }
         }
         updateSummary()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_FORMAT, formatIndex)
+        outState.putInt(KEY_LANGUAGE, languageIndex)
+        outState.putInt(KEY_LAYOUT, layoutIndex)
+    }
+
+    /** 视图销毁必须放掉 View 引用，否则旋转 / 主题 recreate 每次泄一整棵树。 */
+    override fun onDestroyView() {
+        formatContainer = null
+        languageContainer = null
+        optionContainer = null
+        actionTitle = null
+        actionSummary = null
+        super.onDestroyView()
     }
 
     override fun mimeFilters(): Array<String> = arrayOf("image/*")
@@ -124,5 +148,11 @@ class OcrFragment : BaseTaskFragment(R.layout.fragment_ocr) {
                 throw e
             }
         }
+    }
+
+    private companion object {
+        const val KEY_FORMAT = "ocr_format"
+        const val KEY_LANGUAGE = "ocr_language"
+        const val KEY_LAYOUT = "ocr_layout"
     }
 }

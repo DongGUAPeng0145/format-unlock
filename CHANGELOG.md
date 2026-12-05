@@ -2,6 +2,58 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；`versionCode` 随每次发布单调 +1。
 
+## [6.0.1] - 2026-12-05
+
+`versionCode 11`
+
+### 修复
+
+- **OCR 识别挂死会饿死整个任务池**：两处 `Tasks.await` 改为带 45 秒超时的重载。
+  此前识别一旦卡住（模型初始化 / 超大图），这条池线程永不归还，默认 4 线程下
+  4 个卡死的扫描任务会把音乐解密 / 图片 / 音频 / 视频全部堵在 `waiting`，
+  且用户点「取消」对挂死的识别完全无效。
+- **手机竖拍照识别不出文字**：`InputImage.fromBitmap(bmp, 0)` 旋转角写死 0，
+  而手机竖拍照的像素矩阵是横的（EXIF orientation = 6/8），等于把字横着喂给识别器，
+  结果基本是乱码或直接报「未识别到文字」。现在读 EXIF 换算成 0/90/180/270，
+  读不到 EXIF（截图 / 无元数据）回退 0，绝不因此失败。
+- **切页被打断时标题文字被写两遍**：`Motion.swapText` 的淡出动画里
+  `onAnimationCancel` 与 `onAnimationEnd` 都会调 `onSwap()`，而 `Animator.cancel()`
+  是「先 cancel 再 end」，两条回调都会进。已加标志位保证只执行一次。
+  （同文件的 `crossFade` 双 View 分支早已修好，`swapText` 当时漏改。）
+- **第 4、5 页的归位动画被静默跳过**：`Motion.settlePage` 用
+  `host.getChildAt(position)` 取页，但 ViewPager2 的宿主是 RecyclerView，
+  子 View 下标是「当前可见的哪几个」而非 adapter position，`offscreenPageLimit=1`
+  下最多同时只有 3 个子 View，取第 4、5 页得到 null 后直接 return。改为遍历子 View
+  用 `RecyclerView.getChildAdapterPosition` 匹配。
+- **输出文件登记 / 转换预设可能丢记录**：`OutputRegistry.persist` 与
+  `PresetStore.persist` 写入前没有净化自由文本字段。文件名（SAF 的 `DISPLAY_NAME`）
+  和用户输入的预设名都可以含换行，而行分隔符就是 `\n` —— 一旦出现，
+  这条记录会被切成两行、两行字段不足被 `list()` 丢弃，并污染下一条的字段对齐。
+  两处都补上与 `HistoryStore` 同款的 `clean()`（压掉 `\n` / `\r` / 字段分隔符）。
+- **扫描文档页旋转 / 切主题后选项丢失**：三个胶囊的选中项只存在字段里，
+  没有 `onSaveInstanceState`。现在旋转或主题 `recreate()` 后会读回
+  （已入队的任务不受影响，选项在入队那一刻就已定死）。
+- **扫描文档页泄漏视图树**：`OcrFragment` 的 5 个 View 字段没有在
+  `onDestroyView` 里置 null，每次旋转 / 主题 recreate 泄一整棵树。
+- **识别期间无法取消**：识别过程中原本一个取消点都没有，只有进度回调里才检查。
+- **AUTO 模式选错模型**：原先按 `text.length` 选「字数更多」的结果，
+  错模型吐出的长噪声会压过正确结果。改为按有效字符数（汉字 / 字母 / 数字）
+  加文本块结构分打分。
+- **PDF 折行 O(n²)**：`wrap()` 逐字符 `measureText(sb + ch)`，长文本在池线程上
+  耗时数秒。改用 `TextPaint.breakText` 一次测出一行能放几个字符。
+- **Endfield 主题两处仍低于 4.5:1**：`thSuccess` 由 `#15803D`（4.40:1）压到
+  `#14713A`（≈4.9:1）；`thLine` 由 `#9DB0AA`（1.47~1.75:1，分隔线肉眼几乎不可见）
+  提到 `#A9B8B3`（≈2.1:1）。
+- **中断标志被吞**：`recognize()` 的 `catch (t: Throwable)` 会连 `InterruptedException`
+  一起吞掉且不复位中断标志，池被重建 / 关闭时线程无法正常回收。已单独捕获并
+  `Thread.currentThread().interrupt()`。
+
+### 校验
+
+- `testArm64DebugUnitTest` 8/8 通过；`verify_apk.py` 全部通过（四主题 50/50 attr、
+  文字/底色组合全部 ≥4.5:1、标题字符串齐全）。
+- 双 ABI `assembleArm64Release` + `assembleArm32Release` BUILD SUCCESSFUL。
+
 ## [6.0.0] - 2026-12-05
 
 `versionCode 10`

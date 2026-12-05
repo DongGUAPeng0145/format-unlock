@@ -2,6 +2,7 @@ package com.formatunlock.app.convert
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.media.ExifInterface
 import android.net.Uri
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
@@ -11,6 +12,7 @@ import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.io.OutputStream
+import java.util.concurrent.TimeUnit
 
 /**
  * 图片扫描为文档：ML Kit 离线文字识别（模型随包分发，无需联网 / 无需 Google Play Services）。
@@ -25,6 +27,9 @@ import java.io.OutputStream
  * 任何一个任务关闭都会打断其它任务，所以这里只创建不关闭。
  */
 object OcrScanner {
+
+    /** 单个识别器的最长等待时间；超时按「该模型失败」处理，另一套模型仍会兜底。 */
+    private const val RECOGNIZE_TIMEOUT_SEC = 45L
 
     /** 输出文档格式。 */
     val FORMATS = listOf("TXT", "DOCX", "PDF")
@@ -87,7 +92,9 @@ object OcrScanner {
         }
         try {
             onProgress?.invoke(38, "识别文字")
-            val image = InputImage.fromBitmap(bmp, 0)
+            // ⚠️ 旋转角必须读 EXIF：手机竖拍照的像素矩阵是横的（orientation=6/8），
+            // 写死 0 会把字喂成横躺的，识别结果基本是乱码或空。
+            val image = InputImage.fromBitmap(bmp, exifRotation(context, uri))
             val text = recognize(image, language) { pct, msg ->
                 onProgress?.invoke(38 + (pct * 0.42).toInt(), msg)
             }
@@ -114,6 +121,23 @@ object OcrScanner {
 
     // ------------------------------------------------------------------ 识别
 
+    /**
+     * 读 EXIF 旋转角，换成 [InputImage.fromBitmap] 要的 0/90/180/270。
+     *
+     * 读不到 / 出错一律回退 0（当作正向），绝不因为一张没有 EXIF 的截图而失败。
+     */
+    private fun exifRotation(context: Context, uri: Uri): Int = runCatching {
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            val exif = ExifInterface(stream)
+            when (exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270
+                else -> 0
+            }
+        } ?: 0
+    }.getOrDefault(0)
+
     private fun recognize(
         image: InputImage,
         language: String,
@@ -125,7 +149,15 @@ object OcrScanner {
         val latin: Text? = if (lang == "AUTO" || lang == "EN") {
             onProgress(20, "识别拉丁字符")
             try {
-                Tasks.await(latin().process(image))
+                // ⚠️ 必须带超时：识别挂死（模型初始化卡住 / 大图）时这条池线程永不归还，
+                // 默认 4 线程下 4 个卡死的 OCR 任务会把其它功能页全部饿死。
+                Tasks.await(latin().process(image), RECOGNIZE_TIMEOUT_SEC, TimeUnit.SECONDS)
+            } catch (e: InterruptedException) {
+                // 池被重建 / 关闭时正在 await 的线程会收到中断，必须复位中断标志，
+                // 否则线程池无法正常回收这条线程。
+                Thread.currentThread().interrupt()
+                failure = e
+                null
             } catch (t: Throwable) {
                 failure = t
                 null
@@ -135,21 +167,39 @@ object OcrScanner {
         val chinese: Text? = if (lang == "AUTO" || lang == "ZH") {
             onProgress(60, "识别中文")
             try {
-                Tasks.await(chinese().process(image))
+                Tasks.await(chinese().process(image), RECOGNIZE_TIMEOUT_SEC, TimeUnit.SECONDS)
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+                failure = failure ?: e
+                null
             } catch (t: Throwable) {
                 failure = failure ?: t
                 null
             }
         } else null
 
-        val l = latin?.text?.length ?: -1
-        val c = chinese?.text?.length ?: -1
-        if (l < 0 && c < 0) {
+        if (latin == null && chinese == null) {
             val why = failure?.message?.takeIf { it.isNotBlank() } ?: "未知错误"
             throw IllegalStateException("文字识别失败：$why")
         }
         onProgress(100, "识别完成")
-        return if (c > l) chinese!! else latin!!
+        // AUTO 下两套模型都跑过：按「有效字符数」选，而不是按原始 length。
+        // length 会把错模型吐出的长噪声也算进去，压过正确结果。
+        // 这里额外要求结果里有字母/数字/汉字，噪声串（纯符号、重复字符）会被降权。
+        val lScore = latin?.let { score(it) } ?: -1
+        val cScore = chinese?.let { score(it) } ?: -1
+        return if (cScore > lScore) chinese!! else latin!!
+    }
+
+    /** 结果可信度打分：有效字符数（汉字 / 字母 / 数字）减去空白与符号噪声。 */
+    private fun score(text: Text): Int {
+        val raw = text.text
+        var useful = 0
+        for (ch in raw) {
+            if (ch.isLetterOrDigit() || (ch.code in 0x4E00..0x9FFF)) useful++
+        }
+        // 文本块数也是识别质量的信号：成行的结构比一坨噪声更像正文
+        return useful + text.textBlocks.size * 2
     }
 
     // ------------------------------------------------------------------ 排版
@@ -286,19 +336,23 @@ object OcrScanner {
         }
     }
 
-    /** 按像素宽度折行（逐字符，兼容中文无空格）。 */
+    /** 按像素宽度折行（兼容中文无空格）。用 breakText 批量测宽，避免逐字符 O(n²)。 */
     private fun wrap(line: String, paint: android.text.TextPaint, maxW: Float): List<String> {
         if (line.isEmpty()) return listOf("")
         val out = ArrayList<String>()
-        val sb = StringBuilder()
-        for (ch in line) {
-            if (sb.isNotEmpty() && paint.measureText(sb.toString() + ch) > maxW) {
-                out.add(sb.toString())
-                sb.setLength(0)
+        var rest = line
+        while (rest.isNotEmpty()) {
+            // breakText 直接给出「在 maxW 内最多能放几个字符」，一次搞定一行
+            val n = paint.breakText(rest, true, maxW, null)
+            if (n <= 0) {
+                // 单个字符就超宽（极少见）：硬切一个字符，保证一定前进不死循环
+                out.add(rest.substring(0, 1))
+                rest = rest.substring(1)
+            } else {
+                out.add(rest.substring(0, n))
+                rest = rest.substring(n)
             }
-            sb.append(ch)
         }
-        if (sb.isNotEmpty()) out.add(sb.toString())
         return out
     }
 

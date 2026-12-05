@@ -321,7 +321,7 @@ class ScanActivity : AppCompatActivity() {
 
     /**
      * 行复用：旧实现往 ScrollView 里的 LinearLayout 一次性 addView，
-     * 上限 4000 行 × 5 个 View = 2 万个 View，全量 measure/layout → OOM 或长卡顿。
+     * 上限 MAX_ITEMS = 2000 行 × 5 个 View = 1 万个 View，全量 measure/layout → OOM 或长卡顿。
      */
     private inner class ItemAdapter : RecyclerView.Adapter<ItemHolder>() {
         override fun getItemCount(): Int = items.size

@@ -13,6 +13,7 @@ import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.interpolator.view.animation.LinearOutSlowInInterpolator
+import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.formatunlock.app.R
 import kotlin.math.abs
@@ -337,16 +338,29 @@ object Motion {
             interpolator = EASE_IN_OUT
         }
         first.addListener(object : Animator.AnimatorListener {
+            // ⚠️ Animator.cancel() 会「先 cancel 再 end」，两条回调都会进。
+            // 必须用标志位保证 onSwap 只跑一次，否则切页被打断时文字会被写两遍。
+            private var swapped = false
+            private var cancelled = false
+            private fun swapOnce() {
+                if (swapped) return
+                swapped = true
+                onSwap()
+            }
+
             override fun onAnimationStart(animation: Animator) = Unit
             override fun onAnimationRepeat(animation: Animator) = Unit
             override fun onAnimationCancel(animation: Animator) {
                 // 被打断也要把文字换好并复位，绝不能停在半透明
-                onSwap()
+                cancelled = true
+                swapOnce()
                 ensureVisible(view)
             }
 
             override fun onAnimationEnd(animation: Animator) {
-                onSwap()
+                swapOnce()
+                // cancel 路径已经 ensureVisible 过了，不要再把它拉回半透明重播
+                if (cancelled) return
                 view.alpha = 0.04f
                 view.translationY = rise
                 val fadeIn = ObjectAnimator.ofFloat(view, View.ALPHA, 0.04f, 1f).apply {
@@ -576,12 +590,23 @@ object Motion {
         page.translationX = page.width * -0.06f * position
     }
 
-    /** 当前页归位兜底：把 pager 里第 position 个子 View 拉回标准状态。 */
+    /**
+     * 当前页归位兜底：把 pager 里第 position 个子 View 拉回标准状态。
+     *
+     * ⚠️ 不能用 `host.getChildAt(position)` —— ViewPager2 的宿主是 RecyclerView，
+     * 子 View 下标是「当前可见的哪几个」而不是 adapter position。
+     * offscreenPageLimit=1 时最多同时存在 3 个子 View，第 4、5 页取到的是 null，
+     * 归位会被静默跳过。改为遍历所有子 View 找「绑定了该 position」的那个。
+     */
     fun settlePage(pager: ViewPager2, position: Int) {
-        val host = pager.getChildAt(0) as? ViewGroup ?: return
-        val page = host.getChildAt(position) ?: return
-        cancel(page)
-        ensureVisible(page)
+        val host = pager.getChildAt(0) as? RecyclerView ?: return
+        for (i in 0 until host.childCount) {
+            val page = host.getChildAt(i) ?: continue
+            if (host.getChildAdapterPosition(page) != position) continue
+            cancel(page)
+            ensureVisible(page)
+            return
+        }
     }
 
     /** 整个 pager 复位（主题切换 / 重建后调用）。 */

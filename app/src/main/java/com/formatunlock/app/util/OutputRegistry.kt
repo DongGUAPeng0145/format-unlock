@@ -100,9 +100,21 @@ object OutputRegistry {
         sp(context).edit().remove(KEY).commit()
     }
 
+    /**
+     * 净化自由文本字段。
+     *
+     * `name` 来自 SAF 的 DISPLAY_NAME，**文件名里完全可以含换行**（Android 允许）。
+     * 行分隔符就是 `\n`，一旦字段带换行，这条记录会被切成两行、两行都不足 5 字段
+     * 被 list() 丢弃，并连带污染下一条的字段对齐。与 HistoryStore 是同一个坑。
+     */
+    private fun clean(s: String): String = s
+        .replace('\n', ' ')
+        .replace('\r', ' ')
+        .replace(SEP, " ")
+
     private fun persist(context: Context, all: List<Entry>) {
         val text = all.joinToString("\n") {
-            listOf(it.uri, it.name, it.size.toString(), it.time.toString(), it.page.toString())
+            listOf(it.uri, clean(it.name), it.size.toString(), it.time.toString(), it.page.toString())
                 .joinToString(SEP)
         }
         // commit()：产出登记丢一条就等于文件"消失"，不能接受异步落盘前被杀进程。
