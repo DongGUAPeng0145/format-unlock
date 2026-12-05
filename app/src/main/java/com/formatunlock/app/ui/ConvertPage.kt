@@ -159,7 +159,48 @@ class ConvertPage(host: TabHost) : TabPage(host), TaskHub.Listener {
 
     // ── 格式 / 参数卡（随类型重建） ─────────────────────────
 
+    /** 当前类型下可选的目标格式个数。 */
+    private fun formatCount(): Int = when (kindIndex) {
+        0 -> ImageConverter.FORMATS.size
+        1 -> MediaConverter.AUDIO_FORMATS.size
+        2 -> MediaConverter.VIDEO_FORMATS.size
+        else -> OcrScanner.FORMATS.size
+    }
+
+    /** 当前类型下可选的参数个数（质量 / 码率 / 分辨率 / 语言）。 */
+    private fun optionCount(): Int = when (kindIndex) {
+        0 -> QUALITY_VALUES.size
+        1 -> MediaConverter.AUDIO_OPTIONS.size
+        2 -> MediaConverter.VIDEO_OPTIONS.size
+        else -> OcrScanner.LANGUAGES.size
+    }
+
+    /**
+     * 把 [formatIndex] / [optionIndex] 夹回当前类型的合法范围。
+     *
+     * 只在「索引根本不存在」时生效（预设是别的类型存的、或预设文件被改过）：
+     * 那种情况原本必然 IndexOutOfBounds 闪退，夹一下等于「退到第 0 项 + 不炸」。
+     * 正常路径索引永远合法，这里是不动任何东西的空操作。
+     */
+    private fun clampIndices() {
+        val fc = formatCount()
+        if (fc > 0) formatIndex = formatIndex.coerceIn(0, fc - 1)
+        val oc = optionCount()
+        if (oc > 0) optionIndex = optionIndex.coerceIn(0, oc - 1)
+    }
+
     private fun rebuildFormatCard() {
+        // 三个容器是 onCreateView 里先后赋值的；视图没建完（或建到一半抛错）
+        // 就跳过重绘，等 onCreateView 末尾那次 rebuildFormatCard() 补上。
+        //
+        // 这里**不能**用 isCreated 判断：obtain() 是在 onCreateView 返回之后才
+        // 把视图塞进 cached 的，onCreateView 内部那次调用时 isCreated 仍为 false。
+        if (!::formatGroup.isInitialized || !::optionGroup.isInitialized ||
+            !::optionTitle.isInitialized
+        ) {
+            return
+        }
+        clampIndices()
         val fmtHolder = formatGroup as LinearLayout
         fmtHolder.removeAllViews()
         val optHolder = optionGroup as LinearLayout
@@ -214,7 +255,8 @@ class ConvertPage(host: TabHost) : TabPage(host), TaskHub.Listener {
     }
 
     private fun refreshPickLabel() {
-        if (!::pickLabel.isInitialized) return
+        // pickLabel 与 btnStart 在 onCreateView 里是先后赋值的，可能只建成一个。
+        if (!::pickLabel.isInitialized || !::btnStart.isInitialized) return
         pickLabel.text = if (picked.isEmpty()) {
             ctx.getString(R.string.conv_need_pick)
         } else {
@@ -283,6 +325,9 @@ class ConvertPage(host: TabHost) : TabPage(host), TaskHub.Listener {
             optionIndex = 0
         }
         kindIndex = kind
+        // 入队前必须保证索引落在当前类型范围内：enqueueOne 会直接下标取值，
+        // 越界就是 IndexOutOfBounds 闪退（预设跨类型套用时最容易撞上）。
+        clampIndices()
         if (::formatGroup.isInitialized) rebuildFormatCard()
         uris.forEach { uri -> enqueueOne(uri) }
         refreshQueue()
@@ -299,7 +344,13 @@ class ConvertPage(host: TabHost) : TabPage(host), TaskHub.Listener {
     }
 
     private fun refreshQueue() {
-        if (!::queueAdapter.isInitialized) return
+        // queueAdapter 比 listView / emptyBox / queueTitle 早一行赋值：视图建到一半
+        // 抛错时 adapter 有、别的没有。逐个确认，免得刷新反而二次崩溃。
+        if (!::queueAdapter.isInitialized || !::listView.isInitialized ||
+            !::emptyBox.isInitialized || !::queueTitle.isInitialized
+        ) {
+            return
+        }
         val group = currentGroup()
         val tasks = TaskHub.tasks(group)
         if (tasks.size != lastQueueSize) {
@@ -376,6 +427,9 @@ class ConvertPage(host: TabHost) : TabPage(host), TaskHub.Listener {
         }
         formatIndex = formatIdx
         optionIndex = optionIdx
+        // 预设想必是别的类型存的 / 文件被手改过 → 索引可能越界，先夹回合法范围。
+        clampIndices()
+        // 视图没建就先只存状态，等 onCreateView 用这些字段重绘（字段都是普通 var）。
         if (::formatGroup.isInitialized) rebuildFormatCard()
     }
 

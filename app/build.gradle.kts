@@ -30,8 +30,8 @@ android {
         applicationId = "com.formatunlock.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 14
-        versionName = "7.0.1"
+        versionCode = 16
+        versionName = "7.0.3"
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -80,6 +80,21 @@ android {
     lint {
         checkReleaseBuilds = false
     }
+
+    // Robolectric 单测：必须在 JVM 上真实加载 res/values/themes.xml 与 attrs.xml，
+    // 否则 MainActivity.onCreate 里的 Skin.applyTo / Tokens 取不到主题属性。
+    // 同时把单元测试 JVM 的内存卡住，避免和主构建抢内存（本机 2 核 / 1967 MiB）。
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            // 纯 JUnit 用例里误调 android.* 时返回默认值，而不是抛 "not mocked"。
+            isReturnDefaultValues = true
+            all {
+                it.maxHeapSize = "448m"
+                it.jvmArgs("-XX:MaxMetaspaceSize=192m", "-XX:+UseSerialGC")
+            }
+        }
+    }
 }
 
 // AGP 9.1 内置 Kotlin（android.builtInKotlin=true），沿用 KGP 的 compilerOptions DSL
@@ -115,4 +130,15 @@ dependencies {
     implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
 
     testImplementation("junit:junit:4.13.2")
+
+    // Robolectric：在 JVM 上跑真实的 Android 框架（阴影实现），用于复现启动闪退。
+    // 4.14.1 支持到 SDK 34（下方 @Config(sdk = [34])）且与 AGP 9.1 / JDK 17 兼容。
+    // 备选：4.13（更保守，SDK 较旧）与 4.15.1（更新，但需确认对 AGP 9.1 的支持）——
+    // 若 4.14.1 拉取或运行失败，先试 4.15.1，仍失败再退回 4.13。
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    // ApplicationProvider.getApplicationContext() 等测试核心 API。
+    testImplementation("androidx.test:core:1.6.1")
+    // ActivityScenario / AndroidJUnit4 之外，本用例只用 Robolectric 的 buildActivity，
+    // 但保留 ext:junit 以便后续用 @RunWith(AndroidJUnit4::class) 的写法。
+    testImplementation("androidx.test.ext:junit:1.2.1")
 }

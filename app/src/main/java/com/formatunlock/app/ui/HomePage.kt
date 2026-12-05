@@ -137,13 +137,16 @@ class HomePage(host: TabHost) : TabPage(host) {
         col.addView(emptyBox)
 
         // ── 结果列表 ───────────────────────────────────────
-        adapter = LockedAdapter { uri, checked ->
+        // 用局部变量而不是 this@HomePage.adapter：这里读的是刚赋值的 lateinit 字段，
+        // 一旦 apply{} 被上移一行就会 UninitializedPropertyAccessException。
+        val lockedAdapter = LockedAdapter { uri, checked ->
             if (checked) selected.add(uri) else selected.remove(uri)
             refreshButtons()
         }
+        adapter = lockedAdapter
         listView = RecyclerView(ctx).apply {
             layoutManager = LinearLayoutManager(ctx)
-            adapter = this@HomePage.adapter
+            adapter = lockedAdapter
             isVerticalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_NEVER
             isNestedScrollingEnabled = false
@@ -330,6 +333,13 @@ class HomePage(host: TabHost) : TabPage(host) {
     }
 
     private fun refreshButtons() {
+        // 这几个字段在 onCreateView 里先后赋值；建到一半抛错时可能只到一半，
+        // 逐个确认，免得「刷新按钮」本身变成二次崩溃点。
+        if (!::adapter.isInitialized || !::btnSelectAll.isInitialized ||
+            !::btnDecrypt.isInitialized
+        ) {
+            return
+        }
         val total = adapter.items().size
         btnSelectAll.text = when {
             total > 0 && selected.size == total -> ctx.getString(R.string.locked_unselect_all)

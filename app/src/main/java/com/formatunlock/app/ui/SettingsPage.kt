@@ -29,6 +29,7 @@ class SettingsPage(host: TabHost) : TabPage(host) {
     private lateinit var autoScanSwitch: TextView
     private lateinit var minSizeLabel: TextView
     private val skinCards = ArrayList<LinearLayout>()
+    private val skinMarks = ArrayList<TextView>()
 
     override fun onCreateView(parent: ViewGroup): View {
         val scroll = android.widget.ScrollView(ctx).apply {
@@ -51,6 +52,8 @@ class SettingsPage(host: TabHost) : TabPage(host) {
         col.addView(sectionTitle(ctx.getString(R.string.skin_section_title)))
         col.addView(hintText(ctx.getString(R.string.skin_section_desc)))
         val skinWrap = Widgets.column(ctx)
+        skinCards.clear()
+        skinMarks.clear()
         Skin.all().forEach { skin ->
             val cardView = skinCard(skin)
             skinCards.add(cardView)
@@ -191,7 +194,7 @@ class SettingsPage(host: TabHost) : TabPage(host) {
         panel.addView(col)
 
         val mark = Widgets.badge(ctx, ctx.getString(R.string.skin_current), Tokens.KIND_OK)
-        mark.setTag(R.id.tag_payload, "mark")
+        skinMarks.add(mark)
         panel.addView(mark)
 
         Anim.attachPress(panel)
@@ -207,10 +210,9 @@ class SettingsPage(host: TabHost) : TabPage(host) {
 
     private fun markCurrentSkin() {
         val current = Skin.current(ctx).id
-        skinCards.forEach { card ->
+        skinCards.forEachIndexed { i, card ->
             val id = card.getTag(R.id.tag_theme_id) as? String
-            val mark = card.findViewWithTag<View>("mark")
-            mark?.visibility = if (id == current) View.VISIBLE else View.INVISIBLE
+            skinMarks.getOrNull(i)?.visibility = if (id == current) View.VISIBLE else View.INVISIBLE
             card.alpha = if (id == current) 1f else 0.92f
         }
     }

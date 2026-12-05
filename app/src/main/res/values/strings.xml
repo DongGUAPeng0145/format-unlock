@@ -79,10 +79,10 @@
     <string name="video_action">开始转换</string>
 
     <!-- 转换选项 -->
-    <string name="opt_quality_high">高质量 95%</string>
-    <string name="opt_quality_std">标准 85%</string>
-    <string name="opt_quality_mid">中等 70%</string>
-    <string name="opt_quality_low">压缩 50%</string>
+    <string name="opt_quality_high">高质量 95%%</string>
+    <string name="opt_quality_std">标准 85%%</string>
+    <string name="opt_quality_mid">中等 70%%</string>
+    <string name="opt_quality_low">压缩 50%%</string>
 
     <!-- 任务卡片 -->
     <string name="waiting">排队中</string>

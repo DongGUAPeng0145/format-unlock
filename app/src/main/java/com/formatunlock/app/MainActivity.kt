@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -36,6 +37,7 @@ import com.formatunlock.app.ui.Tokens
 import com.formatunlock.app.ui.ToolsPage
 import com.formatunlock.app.ui.Widgets
 import com.formatunlock.app.util.LockedScanner
+import com.formatunlock.app.util.Pages
 import com.formatunlock.app.util.Prefs
 
 /**
@@ -64,6 +66,8 @@ import com.formatunlock.app.util.Prefs
 class MainActivity : AppCompatActivity(), TabPage.TabHost {
 
     companion object {
+        private const val TAG = "MainActivity"
+
         /** 工具页（预设 / 扫描）需要回到主界面执行操作时用。 */
         @Volatile
         var instance: MainActivity? = null
@@ -91,6 +95,43 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
     private var currentPage = 0
     private var skinIdAtCreate: String = ""
 
+    /**
+     * [pages] / [homePage] / [convertPage] 是否已经建好。
+     *
+     * 正常路径下 `buildLayout()` 在 `onCreate` 里同步跑完，这个标志永远是 true；
+     * 它挡的是**异常**路径：`buildLayout()` 中途抛错（比如资源 / 主题问题）时
+     * `pages` 等 lateinit 仍是未初始化状态，此后任何回调（启动器、外部 Activity
+     * 通过 [instance] 回调、onResume）再碰 `homePage.refresh()` 之类就会二次崩溃，
+     * 把真正的原因盖住。只挡这一层，正常语义不变。
+     */
+    private var pagesReady = false
+
+    // ── 页面回调用的小工具 ──────────────────────────────────
+
+    /**
+     * 记一条「启动期/异步期 UI 刷新失败」，**只记不杀**。
+     *
+     * 落盘复用 [CrashGuard.record]（App 里已经 `CrashGuard.install`），
+     * 不新造文件写入逻辑。注意：这里绝不吞掉正常业务的异常 —— 只用于
+     * 包页面刷新这一类「就算失败也不该让用户闪退」的调用。
+     */
+    private fun logUiFailure(where: String, e: Throwable) {
+        Log.e(TAG, "$where failed", e)
+        runCatching { CrashGuard.record(this, "UI 刷新失败 @ $where", CrashGuard.describe(e)) }
+    }
+
+    /**
+     * 页面没建好时记一笔并跳过 UI 动作。
+     *
+     * @return true 表示「没建好，调用方应当跳过 UI 部分」，此时已落日志。
+     */
+    private fun skipIfPagesNotReady(where: String): Boolean {
+        if (pagesReady) return false
+        Log.e(TAG, "$where: 页面未就绪（buildLayout 未完成），跳过 UI 刷新")
+        runCatching { CrashGuard.record(this, "页面未就绪 @ $where", "pagesReady == false") }
+        return true
+    }
+
     // ── 启动器 ──────────────────────────────────────────────
 
     private lateinit var filePicker: ActivityResultLauncher<Array<String>>
@@ -116,20 +157,28 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
 
         // 首次进入时 ViewPager2 不会回调 onPageSelected，
         // 必须手动调一次，否则首页的 onShown 与转换页的 TaskHub 监听都不会注册。
-        switchPage(0)
+        //
+        // 只包「页面刷新类」调用：switchPage 里的 pages[position].onShown() 属于刷新，
+        // 失败最多是首屏统计数字不对，不该让 Activity 起不来；setContentView /
+        // super.onCreate / 布局构建一律不包，真问题必须继续炸出来。
+        runCatching { switchPage(0) }
+            .onFailure { logUiFailure("onCreate/switchPage(0)", it) }
 
         // 首页：启动即扫（有缓存先显示缓存）。
         //
         // 必须排在 switchPage(0) 之后并推迟到下一帧：ViewPager2 是懒加载的，
         // 此刻 HomePage 的视图多半还没建（onBindViewHolder 要等第一次 layout 才跑），
         // 同步回调会撞 UninitializedPropertyAccessException —— v7.0.0「点开就闪退」。
-        // HomePage 内部另有 isCreated 守卫与 pending 回放兜底，这里只是把顺序摆正。
+        // HomePage 内部另有 isCreated 守卫 + 每个入口独立的 pending 回放兜底，
+        // 这里只是把顺序摆正。
         root.post {
             if (isFinishing || isDestroyed) return@post
-            showCachedScan()
-            if (Prefs.autoScanLocked(this)) {
-                requestLockedScan(false)
-            }
+            runCatching {
+                showCachedScan()
+                if (Prefs.autoScanLocked(this)) {
+                    requestLockedScan(false)
+                }
+            }.onFailure { logUiFailure("onCreate/首屏扫描", it) }
         }
     }
 
@@ -190,6 +239,11 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0)
         }
         root.addView(navSpacer)
+
+        // 到这里才敢说「页面的容器都齐了」。放在最后一行：中途抛错就保持 false，
+        // 之后的 onResume / 启动器回调 / 外部 Activity 通过 instance 的调用
+        // 一律走「跳过 + 记录」，而不是去碰还没初始化的 lateinit。
+        pagesReady = true
     }
 
     /** 页面指示器：四个页名 + 一条会滑动的指示条。 */
@@ -275,6 +329,8 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
     // ── 切页 ────────────────────────────────────────────────
 
     private fun paintIndicator(progress: Float) {
+        // pages / indicatorTrack / indicatorBar 都是 lateinit，布局没建完就别碰。
+        if (!pagesReady) return
         val trackW = indicatorTrack.width
         if (trackW <= 0) return
         val cell = trackW.toFloat() / pages.size
@@ -282,10 +338,15 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
     }
 
     private fun switchPage(position: Int) {
+        // pages / navIcons / navLabels / pager 全是 lateinit；布局没建完就调会直接炸。
+        if (!pagesReady) {
+            Log.e(TAG, "switchPage($position): 页面未就绪，跳过")
+            return
+        }
         val prev = currentPage
         currentPage = position
         if (prev != position) pages.getOrNull(prev)?.onHidden()
-        pages[position].onShown()
+        pages.getOrNull(position)?.onShown()
         navIcons.forEachIndexed { i, icon ->
             val on = i == position
             icon.setColorFilter(if (on) tk.navOn else tk.navOff)
@@ -320,9 +381,12 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
 
         override fun onBindViewHolder(holder: PageHolder, position: Int) {
             val frame = holder.root as android.widget.FrameLayout
-            val page = pages[position]
+            // RecyclerView 复用 frame：越界或空页必须直接跳过，不能硬索引。
+            val page = pages.getOrNull(position) ?: return
             val view = page.obtain(frame)
-            if (view.parent !== frame) {
+            // 判据是「frame 里恰好只有这一个孩子」，不能只判 parent：
+            // frame 被 RecyclerView 复用时 parent 可能仍指向它，但孩子已被换掉。
+            if (view.parent !== frame || frame.childCount != 1 || frame.getChildAt(0) !== view) {
                 (view.parent as? ViewGroup)?.removeView(view)
                 frame.removeAllViews()
                 frame.addView(
@@ -349,10 +413,14 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
                     )
                 }
             }
-            convertPage.onFilesPicked(uris)
+            // convertPage 是 lateinit：布局没建完（buildLayout 中途抛错）时碰不得。
+            // onFilesPicked 内部只写普通字段 / 走 isInitialized 守卫，跳过 UI 也不丢数据，
+            // 所以这里直接跳过并记录，不另存一份。
+            if (skipIfPagesNotReady("filePicker/onFilesPicked")) return@registerForActivityResult
+            runCatching { convertPage.onFilesPicked(uris) }
+                .onFailure { logUiFailure("filePicker/onFilesPicked", it) }
             toast(getString(R.string.toast_picked, uris.size))
         }
-
         dirPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
             if (uri == null) return@registerForActivityResult
             runCatching {
@@ -363,7 +431,7 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
             }
             Prefs.setOutputDir(this, uri, dirLabelOf(uri))
             toast(getString(R.string.dir_set_ok, dirLabelOf(uri)))
-            (pages.getOrNull(3) as? SettingsPage)?.refreshDir()
+            refreshSettingsDir()
         }
 
         permRequest = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
@@ -372,11 +440,26 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
                 startScan(force = true)
             } else {
                 toast(getString(R.string.locked_perm_denied))
-                homePage.onScanFinished(
-                    LockedScanner.Result(emptyList(), 0, 0L, false, getString(R.string.locked_perm_needed)),
-                )
+                if (skipIfPagesNotReady("permRequest/onScanFinished")) return@registerForActivityResult
+                runCatching {
+                    homePage.onScanFinished(
+                        LockedScanner.Result(emptyList(), 0, 0L, false, getString(R.string.locked_perm_needed)),
+                    )
+                }.onFailure { logUiFailure("permRequest/onScanFinished", it) }
             }
         }
+    }
+
+    /**
+     * 通知设置页刷新「输出目录」一行。
+     *
+     * 设置页还没建视图时 [SettingsPage.refreshDir] 自己会 no-op（字段守卫）。
+     * `pages` 本身是 lateinit，所以先确认布局建完。
+     */
+    private fun refreshSettingsDir() {
+        if (skipIfPagesNotReady("settings/refreshDir")) return
+        runCatching { (pages.getOrNull(3) as? SettingsPage)?.refreshDir() }
+            .onFailure { logUiFailure("settings/refreshDir", it) }
     }
 
     private fun dirLabelOf(uri: Uri): String {
@@ -449,7 +532,7 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
     override fun resetOutputDir() {
         Prefs.setOutputDir(this, null, null)
         toast(getString(R.string.dir_reset_ok))
-        (pages.getOrNull(3) as? SettingsPage)?.refreshDir()
+        refreshSettingsDir()
     }
 
     // ── 加密歌曲扫描 ────────────────────────────────────────
@@ -457,11 +540,17 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
     override fun requestLockedScan(force: Boolean) {
         if (!hasMediaPermission()) {
             if (force) {
-                permRequest.launch(requiredPermissions())
+                // permRequest 只可能在布局建完之后才被点到（按钮在页面里），
+                // 但仍然挡一层：lateinit 启动器在极端情况下可能还没注册。
+                runCatching { permRequest.launch(requiredPermissions()) }
+                    .onFailure { logUiFailure("requestLockedScan/permRequest", it) }
             } else {
-                homePage.onScanFinished(
-                    LockedScanner.Result(emptyList(), 0, 0L, false, getString(R.string.locked_perm_needed)),
-                )
+                if (skipIfPagesNotReady("requestLockedScan/onScanFinished")) return
+                runCatching {
+                    homePage.onScanFinished(
+                        LockedScanner.Result(emptyList(), 0, 0L, false, getString(R.string.locked_perm_needed)),
+                    )
+                }.onFailure { logUiFailure("requestLockedScan/onScanFinished", it) }
             }
             return
         }
@@ -470,27 +559,57 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
 
     private fun showCachedScan() {
         val cached = LockedScanner.cache ?: return
-        homePage.onScanFinished(cached)
+        if (skipIfPagesNotReady("showCachedScan/onScanFinished")) return
+        // HomePage 内部还有 pendingResult 兜底（视图没建就存起来等回放），
+        // 所以这里只是最后一道保险，不改变任何正常结果。
+        runCatching { homePage.onScanFinished(cached) }
+            .onFailure { logUiFailure("showCachedScan/onScanFinished", it) }
     }
 
     private fun startScan(force: Boolean) {
         val cached = LockedScanner.cache
         if (!force && cached != null) {
-            homePage.onScanFinished(cached)
+            if (skipIfPagesNotReady("startScan/cached")) return
+            runCatching { homePage.onScanFinished(cached) }
+                .onFailure { logUiFailure("startScan/cached", it) }
             return
         }
         if (scanRunning) return
+        // 扫描本身不依赖视图，但「开始/进度/结束」三个回调都要打到 HomePage 上；
+        // 布局没建完就干脆不启动这一轮，免得回调全打在未初始化的字段上。
+        // 正常路径 pagesReady 恒为 true，行为不变。
+        if (skipIfPagesNotReady("startScan")) return
         scanRunning = true
-        homePage.onScanStarted()
+        runCatching { homePage.onScanStarted() }
+            .onFailure { logUiFailure("startScan/onScanStarted", it) }
         LockedScanner.resetCancel()
         val appCtx = applicationContext
         Thread({
-            val result = LockedScanner.scan(appCtx) { scanned, _ ->
-                runOnUiThread { homePage.onScanProgress(scanned) }
+            // 后台线程里抛异常 = 整个 App 直接没（没有界面给用户看），
+            // 所以这里接住并**转成界面上看得见的失败**（走 onScanFinished 的 error 分支），
+            // 同时落一份到崩溃日志 —— 既不死，也不是静默错乱。
+            val outcome = runCatching {
+                LockedScanner.scan(appCtx) { scanned, _ ->
+                    runOnUiThread {
+                        runCatching { homePage.onScanProgress(scanned) }
+                            .onFailure { logUiFailure("scan/onScanProgress", it) }
+                    }
+                }
+            }
+            val result = outcome.getOrElse { e ->
+                logUiFailure("scan", e)
+                LockedScanner.Result(
+                    emptyList(),
+                    0,
+                    0L,
+                    false,
+                    e.message ?: e.javaClass.simpleName,
+                )
             }
             runOnUiThread {
                 scanRunning = false
-                homePage.onScanFinished(result)
+                runCatching { homePage.onScanFinished(result) }
+                    .onFailure { logUiFailure("scan/onScanFinished", it) }
             }
         }, "locked-scan").apply {
             isDaemon = true
@@ -516,11 +635,15 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
 
     override fun decryptLocked(uris: List<Uri>) {
         if (uris.isEmpty()) return
+        // 入队本身不碰视图，必须照常执行（不能因为 UI 没建好就丢掉用户选的文件）。
         val n = TaskRunner.enqueueUnlock(this, uris)
         toast(getString(R.string.locked_added_count, n))
-        // 跳到首页看队列
-        pager.setCurrentItem(0, true)
-        homePage.refresh()
+        // 只有「跳到首页看队列」这部分是纯 UI，未就绪就跳过并记录。
+        if (skipIfPagesNotReady("decryptLocked")) return
+        runCatching {
+            pager.setCurrentItem(0, true)
+            homePage.refresh()
+        }.onFailure { logUiFailure("decryptLocked/refresh", it) }
     }
 
     /**
@@ -533,10 +656,16 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
      */
     fun enqueueToPage(uris: List<Uri>, page: Int): Int {
         if (uris.isEmpty()) return 0
-        val n = convertPage.enqueueForPage(page, uris)
+        // convertPage 是 lateinit：布局没建完就无从入队，记一笔并如实返回 0。
+        // （enqueueForPage 内部对视图字段都有 isInitialized 守卫，这里挡的是 lateinit 本身。）
+        if (skipIfPagesNotReady("enqueueToPage")) return 0
+        val n = runCatching { convertPage.enqueueForPage(page, uris) }
+            .onFailure { logUiFailure("enqueueToPage/enqueueForPage", it) }
+            .getOrDefault(0)
         if (n > 0) {
             toast(getString(R.string.toast_started, n))
-            pager.setCurrentItem(1, true)
+            runCatching { pager.setCurrentItem(1, true) }
+                .onFailure { logUiFailure("enqueueToPage/setCurrentItem", it) }
         }
         return n
     }
@@ -544,16 +673,21 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
     // ── 预设页（PresetsActivity）用 ────────────────────────
 
     /** 转换页当前类型对应的 page 值。 */
-    fun currentPageForPreset(): Int = convertPage.currentPageValue()
+    fun currentPageForPreset(): Int =
+        if (!pagesReady) Pages.IMAGE else convertPage.currentPageValue()
 
-    fun currentFormatIndex(): Int = convertPage.currentFormatIndex()
+    fun currentFormatIndex(): Int = if (!pagesReady) 0 else convertPage.currentFormatIndex()
 
-    fun currentOptionIndex(): Int = convertPage.currentOptionIndex()
+    fun currentOptionIndex(): Int = if (!pagesReady) 0 else convertPage.currentOptionIndex()
 
     /** 套用预设：切类型 + 选格式 + 选参数，并跳到转换页。 */
     fun applyPreset(page: Int, formatIndex: Int, optionIndex: Int) {
-        convertPage.applySelection(page, formatIndex, optionIndex)
-        pager.setCurrentItem(1, true)
+        // convertPage.applySelection 只写普通字段 + 守卫式重绘，未就绪时跳过 UI 部分。
+        if (skipIfPagesNotReady("applyPreset")) return
+        runCatching { convertPage.applySelection(page, formatIndex, optionIndex) }
+            .onFailure { logUiFailure("applyPreset/applySelection", it) }
+        runCatching { pager.setCurrentItem(1, true) }
+            .onFailure { logUiFailure("applyPreset/setCurrentItem", it) }
     }
 
     // ── 生命周期 ────────────────────────────────────────────
@@ -565,7 +699,14 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
             recreate()
             return
         }
-        pages.getOrNull(currentPage)?.refresh()
+        // 布局没建完（buildLayout 抛过错）→ 没有页面可刷新。
+        // 正常路径下这里永远是 true，不改变任何既有行为。
+        if (!pagesReady) {
+            Log.e(TAG, "onResume: 页面未就绪，跳过 refresh()")
+            return
+        }
+        runCatching { pages.getOrNull(currentPage)?.refresh() }
+            .onFailure { logUiFailure("onResume/refresh", it) }
     }
 
     override fun onDestroy() {

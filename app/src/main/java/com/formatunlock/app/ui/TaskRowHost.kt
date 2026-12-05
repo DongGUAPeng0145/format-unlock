@@ -64,7 +64,16 @@ class TaskRowHost(private val ctx: Context) {
 
         val action = Widgets.iconButton(ctx, R.drawable.ic_close, 34f, 16f) { }
         row.addView(action)
-        val actionIcon = action.getChildAt(0) as android.widget.ImageView
+        val actionIcon = (action.getChildAt(0) as? android.widget.ImageView) ?: android.widget.ImageView(ctx).also {
+            action.removeAllViews()
+            action.addView(
+                it,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                ),
+            )
+        }
 
         return Holder(row, dot, name, status, percent, bar, action, actionIcon)
     }

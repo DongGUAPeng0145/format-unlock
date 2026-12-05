@@ -8,8 +8,10 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.RelativeLayout
 import android.widget.TextView
 
 /**
@@ -53,13 +55,30 @@ object Widgets {
 
     /** 给子 View 设外边距（px）。 */
     fun margin(view: View, l: Int, t: Int, r: Int, b: Int) {
-        val lp = view.layoutParams as? ViewGroup.MarginLayoutParams
-            ?: ViewGroup.MarginLayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            )
+        val lp = marginParams(view)
         lp.setMargins(l, t, r, b)
         view.layoutParams = lp
+    }
+
+    /**
+     * 取（或造一个**类型正确**的）MarginLayoutParams。
+     *
+     * 之前这里直接塞裸 [ViewGroup.MarginLayoutParams]，而 LinearLayout.addView 见到
+     * 非 LinearLayout.LayoutParams 会走 generateLayoutParams 转换，`weight`/`gravity`
+     * 在那一跳里全部归零。现在改成让父容器自己生成，类型与父容器匹配。
+     */
+    private fun marginParams(view: View): ViewGroup.MarginLayoutParams {
+        (view.layoutParams as? ViewGroup.MarginLayoutParams)?.let { return it }
+        val cur = view.layoutParams
+        val w = cur?.width ?: ViewGroup.LayoutParams.MATCH_PARENT
+        val h = cur?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT
+        // ViewGroup.generateLayoutParams 是 protected，只能按父容器类型手工构造。
+        return when (view.parent) {
+            is LinearLayout -> LinearLayout.LayoutParams(w, h)
+            is FrameLayout -> FrameLayout.LayoutParams(w, h)
+            is RelativeLayout -> RelativeLayout.LayoutParams(w, h)
+            else -> ViewGroup.MarginLayoutParams(w, h)
+        }
     }
 
     /** 通用外边距（dp，四边相同）。 */
@@ -71,11 +90,7 @@ object Widgets {
     /** 上下外边距（dp）。 */
     fun marginVerticalDp(view: View, top: Float, bottom: Float = top) {
         val tk = Tokens(view.context)
-        val lp = view.layoutParams as? ViewGroup.MarginLayoutParams
-            ?: ViewGroup.MarginLayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            )
+        val lp = marginParams(view)
         lp.topMargin = tk.dpInt(top)
         lp.bottomMargin = tk.dpInt(bottom)
         view.layoutParams = lp

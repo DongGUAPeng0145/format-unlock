@@ -26,7 +26,14 @@ class FlowLayout(ctx: Context) : ViewGroup(ctx) {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val mode = MeasureSpec.getMode(widthMeasureSpec)
-        val maxW = if (mode == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else width - paddingLeft - paddingRight
+        // 只有宽度受限（EXACTLY / AT_MOST）时才换行；UNSPECIFIED 下宽度无界，一律单行。
+        // 旧实现的真正缺陷只在 UNSPECIFIED：maxW = Int.MAX_VALUE，paddingLeft + maxW 会整数溢出成负数，
+        // 导致「除首个 child 外每个独占一行」。
+        val wrapping = mode != MeasureSpec.UNSPECIFIED
+        // x 是绝对坐标（初值 paddingLeft），右界也必须是绝对坐标：width - paddingRight。
+        // 说明：旧式 `paddingLeft + maxW`（maxW = width - paddingLeft - paddingRight）代数上恒等于
+        // width - paddingRight，paddingLeft 实际被抵消、并未重复计算；这里只是把该右界显式写出。
+        val availW = (width - paddingRight).coerceAtLeast(0)
 
         var x = paddingLeft
         var y = paddingTop
@@ -36,11 +43,15 @@ class FlowLayout(ctx: Context) : ViewGroup(ctx) {
             val child = getChildAt(i)
             if (child.visibility == View.GONE) continue
             measureChildWithMargins(child, widthMeasureSpec, 0, heightMeasureSpec, 0)
-            val lp = child.layoutParams as MarginLayoutParams
+            val lp = child.layoutParams as? MarginLayoutParams
+                ?: MarginLayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).also { child.layoutParams = it }
             val cw = child.measuredWidth + lp.leftMargin + lp.rightMargin
             val ch = child.measuredHeight + lp.topMargin + lp.bottomMargin
 
-            if (x + cw > paddingLeft + maxW && x > paddingLeft) {
+            if (wrapping && x.toLong() + cw > availW.toLong() && x > paddingLeft) {
                 x = paddingLeft
                 y += lineH + verticalGap
                 lineH = 0
@@ -58,7 +69,9 @@ class FlowLayout(ctx: Context) : ViewGroup(ctx) {
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val width = r - l
-        val maxW = width - paddingLeft - paddingRight
+        // onLayout 里没有 MeasureSpec，但已测量完毕，宽度必然受约束。
+        // 与 onMeasure 同一右界（绝对坐标）：width - paddingRight，等价于旧的 paddingLeft + maxW。
+        val availW = (width - paddingRight).coerceAtLeast(0)
 
         var x = paddingLeft
         var y = paddingTop
@@ -67,11 +80,15 @@ class FlowLayout(ctx: Context) : ViewGroup(ctx) {
         for (i in 0 until childCount) {
             val child = getChildAt(i)
             if (child.visibility == View.GONE) continue
-            val lp = child.layoutParams as MarginLayoutParams
+            val lp = child.layoutParams as? MarginLayoutParams
+                ?: MarginLayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).also { child.layoutParams = it }
             val cw = child.measuredWidth + lp.leftMargin + lp.rightMargin
             val ch = child.measuredHeight + lp.topMargin + lp.bottomMargin
 
-            if (x + cw > paddingLeft + maxW && x > paddingLeft) {
+            if (x.toLong() + cw > availW.toLong() && x > paddingLeft) {
                 x = paddingLeft
                 y += lineH + verticalGap
                 lineH = 0

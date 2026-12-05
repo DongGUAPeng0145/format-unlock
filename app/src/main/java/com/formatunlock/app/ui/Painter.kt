@@ -41,48 +41,55 @@ import com.formatunlock.app.R
 object Painter {
 
     // ── 角色常量（与 res/values/ids.xml 一一对应）────────────
-    const val PANEL = R.id.tag_panel
-    const val PANEL_ALT = R.id.tag_panel_alt
-    const val PANEL_DEEP = R.id.tag_panel_deep
-    const val PANEL_FLAT = R.id.tag_panel_flat
-    const val PANEL_ACCENT = R.id.tag_panel_accent
-    const val HERO = R.id.tag_hero
-    const val DIVIDER = R.id.tag_divider
-    const val SCRIM = R.id.tag_scrim
+    //
+    // 这里必须是 val，不能是 const val。
+    // R.id.* 在 AGP 8+ 下不是编译期常量（nonFinalResIds 默认开启），
+    // const val 引用它时声明侧只生成 static final 字段、不生成 getter，
+    // 而跨文件调用侧按 const 语义生成 invokevirtual getXXX()，
+    // 于是运行时必然抛 NoSuchMethodError（首次启动即崩）。
+    // 改回 val 后两侧一致：声明侧生成 getter，调用侧 invokevirtual 命中。
+    val PANEL = R.id.tag_panel
+    val PANEL_ALT = R.id.tag_panel_alt
+    val PANEL_DEEP = R.id.tag_panel_deep
+    val PANEL_FLAT = R.id.tag_panel_flat
+    val PANEL_ACCENT = R.id.tag_panel_accent
+    val HERO = R.id.tag_hero
+    val DIVIDER = R.id.tag_divider
+    val SCRIM = R.id.tag_scrim
 
-    const val BTN_PRIMARY = R.id.tag_btn_primary
-    const val BTN_GHOST = R.id.tag_btn_ghost
-    const val BTN_SOFT = R.id.tag_btn_soft
-    const val BTN_DANGER = R.id.tag_btn_danger
-    const val BTN_ICON = R.id.tag_btn_icon
+    val BTN_PRIMARY = R.id.tag_btn_primary
+    val BTN_GHOST = R.id.tag_btn_ghost
+    val BTN_SOFT = R.id.tag_btn_soft
+    val BTN_DANGER = R.id.tag_btn_danger
+    val BTN_ICON = R.id.tag_btn_icon
 
-    const val CHIP = R.id.tag_chip
-    const val CHIP_ON = R.id.tag_chip_on
+    val CHIP = R.id.tag_chip
+    val CHIP_ON = R.id.tag_chip_on
 
-    const val TEXT_DISPLAY = R.id.tag_text_display
-    const val TEXT_TITLE = R.id.tag_text_title
-    const val TEXT_BODY = R.id.tag_text_body
-    const val TEXT_SUB = R.id.tag_text_sub
-    const val TEXT_MUTE = R.id.tag_text_mute
-    const val TEXT_MONO = R.id.tag_text_mono
-    const val TEXT_BRAND = R.id.tag_text_brand
-    const val TEXT_ON_PRIMARY = R.id.tag_text_on_primary
-    const val TEXT_SUCCESS = R.id.tag_text_success
-    const val TEXT_ERROR = R.id.tag_text_error
-    const val TEXT_WARNING = R.id.tag_text_warning
-    const val TEXT_INFO = R.id.tag_text_info
-    const val TEXT_RUNNING = R.id.tag_text_running
+    val TEXT_DISPLAY = R.id.tag_text_display
+    val TEXT_TITLE = R.id.tag_text_title
+    val TEXT_BODY = R.id.tag_text_body
+    val TEXT_SUB = R.id.tag_text_sub
+    val TEXT_MUTE = R.id.tag_text_mute
+    val TEXT_MONO = R.id.tag_text_mono
+    val TEXT_BRAND = R.id.tag_text_brand
+    val TEXT_ON_PRIMARY = R.id.tag_text_on_primary
+    val TEXT_SUCCESS = R.id.tag_text_success
+    val TEXT_ERROR = R.id.tag_text_error
+    val TEXT_WARNING = R.id.tag_text_warning
+    val TEXT_INFO = R.id.tag_text_info
+    val TEXT_RUNNING = R.id.tag_text_running
 
-    const val ICON = R.id.tag_icon
-    const val ICON_BRAND = R.id.tag_icon_brand
-    const val ICON_ON_PRIMARY = R.id.tag_icon_on_primary
-    const val ICON_ERROR = R.id.tag_icon_error
+    val ICON = R.id.tag_icon
+    val ICON_BRAND = R.id.tag_icon_brand
+    val ICON_ON_PRIMARY = R.id.tag_icon_on_primary
+    val ICON_ERROR = R.id.tag_icon_error
 
     /** 语义徽标：底色 / 描边 / 文字颜色由 [R.id.tag_kind] 决定。 */
-    const val BADGE = R.id.tag_badge
+    val BADGE = R.id.tag_badge
 
-    const val PROGRESS = R.id.tag_progress
-    const val PROGRESS_THIN = R.id.tag_progress_thin
+    val PROGRESS = R.id.tag_progress
+    val PROGRESS_THIN = R.id.tag_progress_thin
 
     // ── 入口 ────────────────────────────────────────────────
 
@@ -437,7 +444,12 @@ object Painter {
             setId(0, android.R.id.background)
             setId(1, android.R.id.progress)
         }
-        view.indeterminateDrawable = null
+        // 不能置 null：ProgressBar 在 isIndeterminate=true 时只画 indeterminateDrawable，
+        // 为 null 就会出现「扫描中」配一条死掉的空进度条（v7.0.x 的既存缺陷）。
+        view.indeterminateDrawable = ShapeDrawable.Builder()
+            .fill(withAlpha(tk.primary, 0.75f))
+            .radius(h / 2f)
+            .build()
     }
 
     // ── 背景安装 ────────────────────────────────────────────
