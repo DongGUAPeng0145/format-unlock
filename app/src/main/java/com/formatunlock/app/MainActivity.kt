@@ -85,6 +85,7 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
     private lateinit var navButtons: ArrayList<LinearLayout>
     private lateinit var navIcons: ArrayList<android.widget.ImageView>
     private lateinit var navLabels: ArrayList<TextView>
+    private lateinit var tabLabels: ArrayList<TextView>
     private lateinit var statusSpacer: View
     private lateinit var navSpacer: View
 
@@ -246,10 +247,45 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
         pagesReady = true
     }
 
-    /** 页面指示器：四个页名 + 一条会滑动的指示条。 */
+    /**
+     * 页面指示器：一排可点击的页名 + 一条会滑动的指示条。
+     *
+     * 页名本身就是切换按钮（除了底部导航栏，顶部也能点）。点击区按整格算，
+     * 高度由内边距撑到 36dp 以上，避免只能点到文字本身。
+     */
     private fun buildIndicator(): View {
         val wrap = Widgets.column(this)
-        wrap.setPadding(tk.dpInt(16f), tk.dpInt(6f), tk.dpInt(16f), tk.dpInt(4f))
+        wrap.setPadding(tk.dpInt(16f), tk.dpInt(4f), tk.dpInt(16f), tk.dpInt(4f))
+
+        val tabs = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            )
+        }
+        tabLabels = ArrayList()
+        pages.forEachIndexed { i, page ->
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                isClickable = true
+                isFocusable = true
+                setPadding(0, tk.dpInt(8f), 0, tk.dpInt(6f))
+            }
+            val label = Widgets.text(this, Painter.TEXT_MUTE, 11.5f, getString(page.titleRes), 1)
+            label.gravity = Gravity.CENTER
+            cell.addView(label)
+
+            Anim.attachPress(cell, 0.94f)
+            cell.setOnClickListener { goToPage(i) }
+
+            tabLabels.add(label)
+            tabs.addView(cell)
+        }
+        wrap.addView(tabs)
+
         indicatorTrack = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, tk.dpInt(3f))
@@ -301,7 +337,7 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
             cell.addView(label)
 
             Anim.attachPress(cell)
-            cell.setOnClickListener { pager.setCurrentItem(i, true) }
+            cell.setOnClickListener { goToPage(i) }
 
             navButtons.add(cell)
             navIcons.add(icon)
@@ -337,6 +373,27 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
         indicatorBar.translationX = progress * cell
     }
 
+    /**
+     * 点按切页。
+     *
+     * 相邻页走平滑滑动；跨两页以上直接跳过去 —— 让 ViewPager2 把中间页逐帧
+     * 划一遍既慢又毫无意义（还会把中间页的入场动画误触发一遍）。
+     */
+    private fun goToPage(position: Int) {
+        if (!pagesReady) {
+            Log.e(TAG, "goToPage($position): 页面未就绪，跳过")
+            return
+        }
+        if (position !in pages.indices) return
+        if (position == currentPage) {
+            // 已经在目标页，再点一下只做一次轻微反馈，不重播整页动画。
+            tabLabels.getOrNull(position)?.let { Anim.bump(it, 1.06f, 160L) }
+            return
+        }
+        val smooth = kotlin.math.abs(position - currentPage) <= 1
+        pager.setCurrentItem(position, smooth)
+    }
+
     private fun switchPage(position: Int) {
         // pages / navIcons / navLabels / pager 全是 lateinit；布局没建完就调会直接炸。
         if (!pagesReady) {
@@ -356,7 +413,19 @@ class MainActivity : AppCompatActivity(), TabPage.TabHost {
         navLabels.forEachIndexed { i, label ->
             label.setTextColor(if (i == position) tk.navOn else tk.navOff)
         }
+        tabLabels.forEachIndexed { i, label ->
+            val on = i == position
+            label.setTextColor(if (on) tk.primary else tk.textMute)
+            label.alpha = if (on) 1f else 0.78f
+        }
         Anim.settlePage(pager, position)
+        // 瞬时跳转（跨两页以上）不会有 onPageScrolled 来推进指示条，这里补一次归位。
+        // 平滑滑动时此刻仍处于 SETTLING，交给 onPageScrolled 逐帧推进，避免指示条先跳后回。
+        pager.post {
+            if (pagesReady && pager.scrollState == ViewPager2.SCROLL_STATE_IDLE) {
+                paintIndicator(currentPage.toFloat())
+            }
+        }
     }
 
     /** ViewPager2 的页面容器：一个 FrameLayout 装着 TabPage 的视图。 */
